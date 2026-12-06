@@ -1,0 +1,3169 @@
+<!--
+========================================================================
+ 만보장부 무료판 · Manbo Log Free (v7.4.3)
+ © 2026 Mudol OS. All rights reserved.
+
+ [이용 안내 / License Terms]
+ - 본 도구는 개인 및 건설 현장 근로자의 정상적인 업무 목적을 위해 무료로 제공됩니다.
+ - 본인 사용 목적의 수정은 허용됩니다.
+ - 단, Mudol OS의 사전 승인 없는 원본 및 수정본의 무단 재배포, 상업적 재배포,
+   무단 판매, 광고·구독 등 수익화 서비스 편입, 저작자(Mudol OS) 표기 삭제는 금지합니다.
+ - 공유 안내: 다른 사람에게 나눌 때는 파일 자체를 재배포하지 말고 공식 배포 링크로 공유해 주세요.
+ - 데이터 보관: 입력한 모든 차량·탕수·사진 기록은 사용자의 스마트폰 안에만 저장되며
+   폰 밖(외부 서버)으로 전송되지 않습니다.
+ - 정산 책임: 본 도구는 현장 기록 보조용이며, 최종 수량 확인 및 운반비 정산에 대한 책임은
+   사용자 본인에게 있습니다. 중요한 기록은 종이 운반일지나 백업을 병행하세요.
+ - 본 도구는 현 상태 그대로(AS-IS) 어떠한 보증 없이 제공됩니다.
+ - 상업적 이용 또는 별도 제휴는 Mudol OS의 사전 승인이 필요합니다.
+
+ - This tool is provided free of charge for personal and normal on-site work use
+   by field workers.
+ - Personal modification for your own use is permitted.
+ - However, unauthorized redistribution of original or modified copies,
+   commercial redistribution, unauthorized sale, inclusion in monetized services
+   (such as ads or subscriptions), and removal of the Mudol OS attribution
+   are prohibited without prior approval from Mudol OS.
+ - Sharing: To share this tool with others, please share the official link rather
+   than redistributing the file itself.
+ - Privacy: All truck, trip, and photo records stay strictly on your phone and
+   are never sent outside your device.
+ - Settlement Responsibility: This tool is a logging aid only; final trip
+   verification and payment settlement remain the user's sole responsibility.
+   Keep paper logs or backups for critical records.
+ - This tool is provided "AS IS" without warranty of any kind.
+ - Commercial use or partnership requires prior approval from Mudol OS.
+========================================================================
+-->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#111827">
+<meta name="author" content="Mudol OS">
+<meta name="copyright" content="© 2026 Mudol OS. All rights reserved.">
+<title>만보장부 무료판 · Manbo Log Free (Offline + Camera)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273449;
+    --border: #334155;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --primary: #2563eb;
+    --accent: #f59e0b;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --danger-bg: #450a0a;
+    --warn-bg: #451a03;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", "Malgun Gothic", sans-serif;
+    font-size: 16px; line-height: 1.4;
+    overscroll-behavior-y: contain;
+  }
+  body { padding-bottom: 84px; }
+
+  .header {
+    position: sticky; top: 0; z-index: 40;
+    background: #0b1120;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+  }
+  .header-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .brand-badge {
+    background: var(--accent); color: #111827; font-weight: 800;
+    font-size: 11px; padding: 3px 7px; border-radius: 6px; white-space: nowrap;
+  }
+  .brand-title { font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-actions { display: flex; align-items: center; gap: 6px; }
+  .pill-btn {
+    background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .status-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 11px; }
+  .status-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px; border-radius: 999px; font-weight: 700;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-muted);
+  }
+  .status-chip.ok { border-color: #15803d; color: #86efac; background: #052e16; }
+  .status-chip.warn { border-color: #d97706; color: #fde68a; background: var(--warn-bg); }
+  .status-chip.err { border-color: #ef4444; color: #fecaca; background: var(--danger-bg); }
+
+  .alert-banner {
+    display: none; margin: 10px 14px 0; padding: 12px 14px;
+    border-radius: var(--radius); border: 2px solid var(--danger);
+    background: var(--danger-bg); color: #fee2e2; font-size: 13px;
+  }
+  .alert-banner.show { display: block; }
+  .alert-banner.warn-mode { border-color: var(--accent); background: var(--warn-bg); color: #fef3c7; }
+  .alert-banner strong { display: block; margin-bottom: 4px; font-size: 14px; }
+
+  .retry-bar {
+    display: none; margin: 10px 14px 0; padding: 10px 12px;
+    border-radius: var(--radius); border: 2px solid #ef4444;
+    background: #5c0f0f; color: #fee2e2; font-size: 13px;
+    align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .retry-bar.show { display: flex; }
+  .badge-unsaved { background: #dc2626; color: #fff; }
+  .log-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .log-retry {
+    background: #dc2626; border: none; color: #fff;
+    border-radius: 8px; padding: 6px 9px; font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+
+  .container { max-width: 720px; margin: 0 auto; padding: 12px 14px; }
+
+  .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 6px; text-align: center;
+  }
+  .stat-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+  .stat-val { font-size: 20px; font-weight: 900; margin-top: 2px; color: var(--text); }
+  .stat-val.accent { color: #fbbf24; }
+  .stat-val.green { color: #4ade80; }
+  .stat-val.blue { color: #60a5fa; }
+
+  .quick-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: none; border-radius: 12px; padding: 12px 14px;
+    font-size: 15px; font-weight: 800; cursor: pointer; color: #fff;
+    transition: transform 0.06s ease; user-select: none;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--primary); }
+  .btn-accent { background: var(--accent); color: #111827; }
+  .btn-success { background: var(--success); }
+  .btn-danger { background: var(--danger); }
+  .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-sm { padding: 8px 11px; font-size: 13px; border-radius: 10px; }
+  .btn-block { width: 100%; }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px; margin-bottom: 12px;
+  }
+  .panel-title {
+    font-size: 14px; font-weight: 800; margin: 0 0 10px; color: #e2e8f0;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .form-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .input, .select {
+    width: 100%; background: #0f172a; color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 12px; font-size: 15px; font-weight: 600;
+  }
+  .input:focus, .select:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
+  .field-label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; font-weight: 700; }
+
+  .search-wrap { margin-bottom: 10px; }
+  .truck-list { display: flex; flex-direction: column; gap: 10px; }
+  .truck-card {
+    background: var(--surface); border: 2px solid var(--border);
+    border-radius: var(--radius); padding: 12px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .truck-card.just-logged { border-color: #22c55e; background: #132a1e; }
+  .truck-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+  .truck-num { font-size: 24px; font-weight: 900; letter-spacing: 0.5px; color: #fff; }
+  .truck-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .truck-counts { text-align: right; }
+  .count-today { font-size: 22px; font-weight: 900; color: #fbbf24; line-height: 1.1; }
+  .count-total { font-size: 12px; color: #93c5fd; font-weight: 700; margin-top: 2px; }
+  .truck-actions { display: grid; grid-template-columns: 1.5fr 1fr auto; gap: 8px; }
+  .btn-trip { background: #16a34a; color: #fff; font-size: 17px; padding: 14px 10px; }
+  .btn-cam { background: #2563eb; color: #fff; font-size: 15px; padding: 14px 10px; }
+  .btn-more { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); padding: 10px 12px; font-size: 14px; }
+
+  .log-item {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px; margin-bottom: 8px;
+  }
+  .log-item.unsaved { border: 2px solid var(--danger); background: var(--danger-bg); }
+  .log-thumb {
+    width: 58px; height: 58px; border-radius: 8px; object-fit: cover;
+    background: #0f172a; border: 1px solid var(--border); flex-shrink: 0; cursor: pointer;
+  }
+  .log-no-thumb {
+    width: 58px; height: 58px; border-radius: 8px;
+    background: #0f172a; border: 1px dashed var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: var(--text-muted); text-align: center; flex-shrink: 0; padding: 4px;
+  }
+  .log-body { flex: 1; min-width: 0; }
+  .log-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .log-truck { font-size: 17px; font-weight: 900; }
+  .badge { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+  .badge-trip { background: #14532d; color: #86efac; }
+  .badge-vehicle { background: #1e3a8a; color: #bfdbfe; }
+  .badge-slip { background: #78350f; color: #fde68a; }
+  .badge-cleaned { background: #334155; color: #cbd5e1; }
+  .badge-closed { background: #312e81; color: #c7d2fe; }
+  .log-time { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+  .log-del { background: transparent; border: 1px solid var(--border); color: #fca5a5; border-radius: 8px; padding: 6px 8px; font-size: 12px; cursor: pointer; }
+
+  .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .photo-tile {
+    position: relative; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden;
+    background: #0f172a; border: 1px solid var(--border); cursor: pointer;
+  }
+  .photo-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-tile-cap {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.72); color: #fff;
+    padding: 4px 6px; font-size: 11px; font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .photo-tile-tag {
+    position: absolute; top: 5px; left: 5px;
+    font-size: 10px; font-weight: 800; padding: 2px 5px; border-radius: 5px;
+  }
+
+  .bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+    background: #0b1120; border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 6px 4px env(safe-area-inset-bottom, 6px);
+  }
+  .nav-btn {
+    background: transparent; border: none; color: var(--text-muted);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 6px 4px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .nav-btn .nav-ico { font-size: 20px; line-height: 1; }
+  .nav-btn.active { color: #fbbf24; }
+
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 80;
+    background: rgba(0, 0, 0, 0.78);
+    align-items: flex-end; justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-sheet {
+    width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto;
+    background: var(--surface); border-top: 2px solid var(--border);
+    border-radius: 18px 18px 0 0; padding: 16px;
+  }
+  .modal-center { align-items: center; padding: 14px; }
+  .modal-center .modal-sheet { border-radius: 16px; border: 1px solid var(--border); }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .modal-title { font-size: 17px; font-weight: 900; margin: 0; }
+  .close-btn {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 10px; font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .seg-btn {
+    background: #0f172a; color: var(--text-muted); border: 2px solid var(--border);
+    border-radius: 10px; padding: 11px; font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .seg-btn.active { border-color: var(--accent); color: #fbbf24; background: #29200b; }
+
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: #0f172a; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 10px;
+  }
+  .toggle-row input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent); }
+
+  .meter-track {
+    width: 100%; height: 12px; background: #0f172a;
+    border-radius: 999px; overflow: hidden; border: 1px solid var(--border); margin: 8px 0;
+  }
+  .meter-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #f59e0b); width: 0%; transition: width 0.3s ease; }
+
+  .viewer-img-wrap {
+    background: #000; border-radius: 10px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    max-height: 62vh; margin-bottom: 10px;
+  }
+  .viewer-img-wrap img { max-width: 100%; max-height: 62vh; object-fit: contain; display: block; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%);
+    z-index: 95; background: #16a34a; color: #fff; font-weight: 800;
+    padding: 10px 16px; border-radius: 999px; font-size: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    display: none; max-width: 92vw; text-align: center;
+  }
+  .toast.error { background: var(--danger); }
+  .toast.show { display: block; }
+
+  .empty { text-align: center; padding: 28px 14px; color: var(--text-muted); font-size: 14px; }
+  .check-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+  }
+  .check-row:last-child { border-bottom: none; }
+  .check-row strong { text-align: right; }
+  .hidden-file { display: none; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-top">
+    <div class="brand">
+      <span class="brand-badge">FREE · OFFLINE</span>
+      <span class="brand-title" data-i18n="appTitle">만보장부 무료판</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="pill-btn" id="btnLang">EN</button>
+      <button type="button" class="pill-btn" id="btnUndo" data-i18n="undoBtn">실행취소</button>
+    </div>
+  </div>
+  <div class="status-strip">
+    <span class="status-chip" id="chipStorage">저장소 확인중...</span>
+    <span class="status-chip" id="chipNet">오프라인 준비</span>
+    <span class="status-chip" id="chipZero">무AI · 무외부API · 무결제</span>
+  </div>
+</header>
+
+<div class="alert-banner" id="alertBanner"></div>
+<div class="retry-bar" id="retryBar">
+  <span id="retryBarText" style="font-weight:800;"></span>
+  <button type="button" class="btn btn-danger btn-sm" id="btnRetryAll">🔄 <span data-i18n="retrySaveBtn">다시 저장</span></button>
+</div>
+
+<main class="container">
+
+  <!-- TAB 1: Ledger -->
+  <section class="tab-view active" id="viewLedger">
+    <div class="summary-grid">
+      <div class="stat-card">
+        <div class="stat-label" data-i18n="statTrucks">등록 차량</div>
+        <div class="stat-val" id="statTrucks">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" data-i18n="statToday">오늘 탕수</div>
+        <div class="stat-val accent" id="statToday">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" data-i18n="statTotal">마감 누계</div>
+        <div class="stat-val green" id="statTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label" data-i18n="statPhotos">저장 사진</div>
+        <div class="stat-val blue" id="statPhotos">0</div>
+      </div>
+    </div>
+
+    <div class="quick-bar">
+      <button type="button" class="btn btn-primary" style="flex:1.2" id="btnQuickCam">📷 <span data-i18n="quickCam">차량·전표 촬영</span></button>
+      <button type="button" class="btn btn-accent" style="flex:1" id="btnToggleAdd">＋ <span data-i18n="addTruckBtn">차량 등록</span></button>
+    </div>
+
+    <div class="panel" id="addTruckPanel" style="display:none;">
+      <div class="panel-title">
+        <span data-i18n="addTruckTitle">새 차량 등록 (기존 누계 이어받기 지원)</span>
+        <button type="button" class="close-btn" id="btnCloseAdd">✕</button>
+      </div>
+      <div class="form-row" style="margin-bottom:8px;">
+        <div style="flex:1.4; min-width:140px;">
+          <label class="field-label" data-i18n="lblTruckNum">차량번호 (예: 1234)</label>
+          <input type="text" class="input" id="inTruckNum" placeholder="1234" autocomplete="off">
+        </div>
+        <div style="flex:0.8; min-width:100px;">
+          <label class="field-label" data-i18n="lblCarry">이전 누계</label>
+          <input type="number" class="input" id="inTruckCarry" value="0" min="0" inputmode="numeric">
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label class="field-label" data-i18n="lblNote">메모 (선택)</label>
+        <input type="text" class="input" id="inTruckNote" placeholder="" autocomplete="off">
+      </div>
+      <button type="button" class="btn btn-success btn-block" id="btnSaveTruck" data-i18n="saveTruckBtn">차량 추가하기</button>
+    </div>
+
+    <div class="search-wrap">
+      <input type="text" class="input" id="inSearchTruck" data-i18n-placeholder="searchTruckPh" placeholder="차량번호 빠른 검색...">
+    </div>
+
+    <div class="truck-list" id="truckList"></div>
+  </section>
+
+  <!-- TAB 2: Logs -->
+  <section class="tab-view" id="viewLogs">
+    <div class="panel">
+      <div class="panel-title">
+        <span data-i18n="logListTitle">실시간 운행·촬영 기록</span>
+        <span id="logCountBadge" style="font-size:12px; color:#94a3b8;">0</span>
+      </div>
+      <div class="form-row">
+        <input type="text" class="input" style="flex:1.4; min-width:120px;" id="inLogSearch" data-i18n-placeholder="searchLogPh" placeholder="차량번호 검색...">
+        <select class="select" style="flex:1; min-width:110px;" id="selLogFilter">
+          <option value="all" data-i18n="fltAll">전체 기록</option>
+          <option value="photo" data-i18n="fltPhoto">사진 있는 기록</option>
+          <option value="vehicle" data-i18n="fltVehicle">차량 촬영</option>
+          <option value="slip" data-i18n="fltSlip">운반전표</option>
+        </select>
+      </div>
+    </div>
+    <div id="logList"></div>
+  </section>
+
+  <!-- TAB 3: Photos -->
+  <section class="tab-view" id="viewPhotos">
+    <div class="panel">
+      <div class="panel-title">
+        <span data-i18n="galleryTitle">장부 연동 사진 재열람</span>
+        <span id="gallerySizeInfo" style="font-size:12px; color:#fbbf24;">0 · 0.00 MB</span>
+      </div>
+      <div class="form-row">
+        <input type="text" class="input" style="flex:1.3; min-width:120px;" id="inPhotoSearch" data-i18n-placeholder="searchPhotoPh" placeholder="차량번호 필터...">
+        <select class="select" style="flex:1; min-width:105px;" id="selPhotoCat">
+          <option value="all" data-i18n="catAll">전체 사진</option>
+          <option value="vehicle" data-i18n="catVehicle">차량 촬영</option>
+          <option value="slip" data-i18n="catSlip">운반전표</option>
+        </select>
+      </div>
+    </div>
+    <div class="photo-grid" id="photoGrid"></div>
+  </section>
+
+  <!-- TAB 4: Manage -->
+  <section class="tab-view" id="viewManage">
+    <div class="panel">
+      <div class="panel-title" data-i18n="closeDayTitle">일일 마감 &amp; 누계 합산 · CSV 저장 (엑셀 호환)</div>
+      <p style="font-size:13px; color:var(--text-muted); margin:0 0 10px;" data-i18n="closeDayDesc">
+        오늘 기록을 엑셀에서 바로 열리는 CSV 파일로 저장하고, 오늘 탕수를 이전 누계로 자동 합산합니다.
+      </p>
+      <div class="form-row" style="margin-bottom:8px;">
+        <button type="button" class="btn btn-success" style="flex:1;" id="btnExportCsv">📊 <span data-i18n="exportCsv">CSV 저장 (엑셀 호환)</span></button>
+        <button type="button" class="btn btn-accent" style="flex:1;" id="btnCloseDay">✅ <span data-i18n="closeDayBtn">마감·누계합산</span></button>
+      </div>
+      <div class="form-row">
+        <button type="button" class="btn btn-ghost btn-sm" style="flex:1;" id="btnBackupJson">💾 <span data-i18n="backupJson">전체 백업(JSON·사진포함)</span></button>
+        <button type="button" class="btn btn-ghost btn-sm" style="flex:1;" id="btnRestoreJson">📂 <span data-i18n="restoreJson">백업 복원</span></button>
+      </div>
+      <input type="file" id="fileRestoreJson" class="hidden-file" accept=".json,application/json">
+    </div>
+
+    <div class="panel">
+      <div class="panel-title" data-i18n="storageTitle">사진 압축 &amp; 저장용량 관리</div>
+      <div style="font-size:13px; margin-bottom:4px;">
+        <span data-i18n="usedPhotos">저장 사진:</span> <strong id="mgmtPhotoCount">0</strong> ·
+        <span data-i18n="usedSpace">사진 용량:</span> <strong id="mgmtPhotoMB" style="color:#fbbf24;">0.00 MB</strong>
+      </div>
+      <div style="font-size:12px; color:var(--text-muted);" id="mgmtQuotaText">-</div>
+      <div class="meter-track"><div class="meter-fill" id="mgmtMeter"></div></div>
+
+      <div style="margin:12px 0 8px;">
+        <label class="field-label" data-i18n="lblCompress">사진 압축 품질 (오프라인 자동 압축)</label>
+        <select class="select" id="selQuality">
+          <option value="eco" data-i18n="qEco">절약형 (800px · 55% — 장당 ~50KB, 대량 보관)</option>
+          <option value="std" data-i18n="qStd">표준형 (1200px · 70% — 장당 ~120KB, 전표 판독 권장)</option>
+          <option value="high" data-i18n="qHigh">고화질 (1600px · 82% — 장당 ~240KB, 정밀 확인용)</option>
+        </select>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <strong style="font-size:14px;" data-i18n="lblStamp">사진 도장 자동 각인</strong>
+          <div style="font-size:12px; color:var(--text-muted);" data-i18n="lblStampSub">차량번호 · 탕수 · 시각을 사진 하단에 자동 표시</div>
+        </div>
+        <input type="checkbox" id="chkStamp" checked>
+      </div>
+
+      <p style="font-size:12px; color:#86efac; margin:8px 0;" data-i18n="cleanSafeNote">
+        ※ 아래 정리 버튼을 눌러도 탕수·시각 숫자 기록은 삭제되지 않으며, 사진 데이터만 안전하게 비워 용량을 확보합니다.
+      </p>
+      <div class="form-row">
+        <button type="button" class="btn btn-ghost btn-sm" style="flex:1;" id="btnClean7" data-i18n="clean7">7일 지난 사진 정리</button>
+        <button type="button" class="btn btn-ghost btn-sm" style="flex:1;" id="btnClean30" data-i18n="clean30">30일 지난 사진 정리</button>
+      </div>
+      <button type="button" class="btn btn-danger btn-sm btn-block" style="margin-top:8px;" id="btnCleanAllPhotos" data-i18n="cleanAllPhotos">사진만 전체 비우기 (숫자 기록 유지)</button>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span data-i18n="diagTitle">현장 실증 자가점검 (오프라인 · 저장 · 데이터 무결성)</span>
+        <button type="button" class="btn btn-primary btn-sm" id="btnRunDiag" data-i18n="runDiag">점검 실행</button>
+      </div>
+      <div id="diagList">
+        <div class="check-row"><span data-i18n="diagStore">1. 스마트폰 자체저장 (IndexedDB)</span><strong id="dStore">-</strong></div>
+        <div class="check-row"><span data-i18n="diagCam">2. 카메라 호출 지원 (Native Capture)</span><strong id="dCam">-</strong></div>
+        <div class="check-row"><span data-i18n="diagNet">3. 오프라인 독립 실행 (네트워크 무의존)</span><strong id="dNet">-</strong></div>
+        <div class="check-row"><span data-i18n="diagPersist">4. 재실행 데이터 보존 확인</span><strong id="dPersist">-</strong></div>
+        <div class="check-row"><span data-i18n="diagIntegrity">5. 기록·사진 데이터 무결성 점검</span><strong id="dIntegrity">-</strong></div>
+      </div>
+      <p style="font-size:11px; color:var(--text-muted); margin:10px 0 0;" data-i18n="ocrNote">
+        * 본 무료판은 무AI·무외부API·오프라인 전용이며, 문자 자동인식(OCR) 기능은 포함되어 있지 않습니다.
+      </p>
+    </div>
+
+    <div class="panel" style="border-color:#475569;">
+      <div class="panel-title">
+        <span data-i18n="licenseTitle">저작권 및 이용 안내 · Mudol OS</span>
+        <span style="font-size:11px; color:#fbbf24; font-weight:800;">v7.4.3</span>
+      </div>
+      <div style="font-size:12px; color:#e2e8f0; font-weight:800; margin-bottom:6px;">© 2026 Mudol OS. All rights reserved.</div>
+      <p style="font-size:12px; color:var(--text-muted); margin:0 0 6px; line-height:1.55;" data-i18n="licenseBody">
+        본 도구는 개인 및 건설 현장 근로자의 정상적인 업무 목적을 위해 무료로 제공됩니다. 본인 사용 목적의 수정은 허용됩니다. 단, Mudol OS의 사전 승인 없는 원본 및 수정본의 무단 재배포, 상업적 재배포, 무단 판매, 광고·구독 등 수익화 서비스 편입, 저작자(Mudol OS) 표기 삭제는 금지합니다.
+      </p>
+      <p style="font-size:12px; color:#cbd5e1; margin:0 0 5px; line-height:1.5;" data-i18n="licenseShare">
+        • 공유 안내: 다른 사람에게 나눌 때는 파일 자체를 재배포하지 말고 공식 배포 링크로 공유해 주세요.
+      </p>
+      <p style="font-size:12px; color:#86efac; margin:0 0 5px; line-height:1.5;" data-i18n="licensePrivacy">
+        • 데이터 보관: 입력한 모든 차량·탕수·사진 기록은 사용자의 스마트폰 안에만 저장되며 폰 밖(외부 서버)으로 전송되지 않습니다.
+      </p>
+      <p style="font-size:12px; color:#fde68a; margin:0 0 6px; line-height:1.5;" data-i18n="licenseSettlement">
+        • 정산 책임: 본 도구는 현장 기록 보조용이며, 최종 수량 확인 및 운반비 정산에 대한 책임은 사용자 본인에게 있습니다. 중요한 기록은 종이 운반일지나 백업을 병행하세요.
+      </p>
+      <p style="font-size:11px; color:#64748b; margin:0; line-height:1.5;" data-i18n="licenseWarranty">
+        본 도구는 현 상태 그대로(AS-IS) 어떠한 보증 없이 제공됩니다. 상업적 이용 또는 별도 제휴는 Mudol OS의 사전 승인이 필요합니다.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<nav class="bottom-nav">
+  <button type="button" class="nav-btn active" data-tab="viewLedger">
+    <span class="nav-ico">🚛</span><span data-i18n="navLedger">장부</span>
+  </button>
+  <button type="button" class="nav-btn" data-tab="viewLogs">
+    <span class="nav-ico">📋</span><span data-i18n="navLogs">기록</span>
+  </button>
+  <button type="button" class="nav-btn" data-tab="viewPhotos">
+    <span class="nav-ico">🖼️</span><span data-i18n="navPhotos">사진첩</span>
+  </button>
+  <button type="button" class="nav-btn" data-tab="viewManage">
+    <span class="nav-ico">⚙️</span><span data-i18n="navManage">관리</span>
+  </button>
+</nav>
+
+<input type="file" id="inputCamera" class="hidden-file" accept="image/*" capture="environment">
+<input type="file" id="inputGallery" class="hidden-file" accept="image/*">
+
+<!-- Modal 1: Camera Sheet -->
+<div class="modal-backdrop" id="modalCam">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3 class="modal-title" data-i18n="camModalTitle">📷 차량 · 운반전표 촬영</h3>
+      <button type="button" class="close-btn" data-close="modalCam">✕</button>
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <label class="field-label" data-i18n="camSelectTruck">연동할 차량번호 선택 또는 직접 입력</label>
+      <select class="select" id="camTruckSelect" style="margin-bottom:6px;"></select>
+      <input type="text" class="input" id="camTruckCustom" data-i18n-placeholder="camCustomPh" placeholder="미등록 차량번호 직접 입력 (선택)">
+    </div>
+
+    <label class="field-label" data-i18n="camCatLabel">촬영 대상 구분</label>
+    <div class="seg">
+      <button type="button" class="seg-btn active" id="segVehicle" data-cat="vehicle">🚛 <span data-i18n="catVehicle">차량 촬영</span></button>
+      <button type="button" class="seg-btn" id="segSlip" data-cat="slip">🧾 <span data-i18n="catSlip">운반전표</span></button>
+    </div>
+
+    <div class="toggle-row">
+      <div>
+        <strong style="font-size:14px;" data-i18n="camAlsoTrip">촬영 시 탕수 +1 함께 기록</strong>
+        <div style="font-size:12px; color:var(--text-muted);" data-i18n="camAlsoTripSub">끄면 탕수 증가 없이 사진 증빙만 연동 저장</div>
+      </div>
+      <input type="checkbox" id="chkCamTrip" checked>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label class="field-label" data-i18n="camMemoLabel">한 줄 메모 (선택)</label>
+      <input type="text" class="input" id="camNote" placeholder="" autocomplete="off">
+    </div>
+
+    <div class="form-row">
+      <button type="button" class="btn btn-primary" style="flex:1.5; padding:15px;" id="btnTriggerCamera">📷 <span data-i18n="openCameraBtn">카메라 바로 촬영</span></button>
+      <button type="button" class="btn btn-ghost" style="flex:1; padding:15px;" id="btnTriggerGallery">🖼️ <span data-i18n="openGalleryBtn">앨범 선택</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 2: Truck Edit Sheet -->
+<div class="modal-backdrop" id="modalEditTruck">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3 class="modal-title" data-i18n="editTruckTitle">차량 정보 · 누계 수정</h3>
+      <button type="button" class="close-btn" data-close="modalEditTruck">✕</button>
+    </div>
+    <input type="hidden" id="editTruckId">
+    <div style="margin-bottom:8px;">
+      <label class="field-label" data-i18n="lblTruckNum">차량번호</label>
+      <input type="text" class="input" id="editTruckNum">
+    </div>
+    <div class="form-row" style="margin-bottom:8px;">
+      <div style="flex:1;">
+        <label class="field-label" data-i18n="statToday">오늘 탕수</label>
+        <input type="number" class="input" id="editTruckToday" min="0" inputmode="numeric">
+      </div>
+      <div style="flex:1;">
+        <label class="field-label" data-i18n="lblCarry">이전 누계</label>
+        <input type="number" class="input" id="editTruckCarry" min="0" inputmode="numeric">
+      </div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label class="field-label" data-i18n="lblNote">메모</label>
+      <input type="text" class="input" id="editTruckNote">
+    </div>
+    <div class="form-row">
+      <button type="button" class="btn btn-success" style="flex:1.5;" id="btnUpdateTruck" data-i18n="saveChanges">저장</button>
+      <button type="button" class="btn btn-danger" style="flex:1;" id="btnDeleteTruck" data-i18n="deleteTruck">차량 삭제</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 3: Photo Viewer -->
+<div class="modal-backdrop modal-center" id="modalViewer">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3 class="modal-title" id="viewerTitle">사진 상세</h3>
+      <button type="button" class="close-btn" data-close="modalViewer">✕</button>
+    </div>
+    <div class="viewer-img-wrap">
+      <img id="viewerImg" src="" alt="Captured record">
+    </div>
+    <div id="viewerMeta" style="font-size:13px; color:#cbd5e1; margin-bottom:12px; line-height:1.5;"></div>
+    <div class="form-row">
+      <button type="button" class="btn btn-primary btn-sm" style="flex:1.2;" id="btnDownloadPhoto">⬇️ <span data-i18n="savePhotoFile">폰에 사진 저장</span></button>
+      <button type="button" class="btn btn-danger btn-sm" style="flex:1;" id="btnDeletePhotoOnly">🗑️ <span data-i18n="delPhotoOnly">사진만 삭제</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  /* ================= I18N (KO / EN) ================= */
+  const I18N = {
+    ko: {
+      docTitle: '만보장부 무료판 (오프라인 · 카메라)',
+      appTitle: '만보장부 무료판',
+      undoBtn: '실행취소',
+      statTrucks: '등록 차량',
+      statToday: '오늘 탕수',
+      statTotal: '마감 누계',
+      statPhotos: '저장 사진',
+      quickCam: '차량·전표 촬영',
+      addTruckBtn: '차량 등록',
+      addTruckTitle: '새 차량 등록 (기존 누계 이어받기 지원)',
+      lblTruckNum: '차량번호 (예: 1234)',
+      lblCarry: '이전 누계',
+      lblNote: '메모 (선택)',
+      saveTruckBtn: '차량 추가하기',
+      searchTruckPh: '차량번호 빠른 검색...',
+      logListTitle: '실시간 운행·촬영 기록',
+      searchLogPh: '차량번호 검색...',
+      fltAll: '전체 기록',
+      fltPhoto: '사진 있는 기록',
+      fltVehicle: '차량 촬영',
+      fltSlip: '운반전표',
+      galleryTitle: '장부 연동 사진 재열람',
+      searchPhotoPh: '차량번호 필터...',
+      catAll: '전체 사진',
+      catVehicle: '차량 촬영',
+      catSlip: '운반전표',
+      closeDayTitle: '일일 마감 & 누계 합산 · CSV 저장 (엑셀 호환)',
+      closeDayDesc: '오늘 기록을 엑셀에서 바로 열리는 CSV 파일로 저장하고, 오늘 탕수를 이전 누계로 자동 합산합니다.',
+      exportCsv: 'CSV 저장 (엑셀 호환)',
+      closeDayBtn: '마감·누계합산',
+      backupJson: '전체 백업(JSON·사진포함)',
+      restoreJson: '백업 복원',
+      storageTitle: '사진 압축 & 저장용량 관리',
+      usedPhotos: '저장 사진:',
+      usedSpace: '사진 용량:',
+      lblCompress: '사진 압축 품질 (오프라인 자동 압축)',
+      qEco: '절약형 (800px · 55% — 장당 ~50KB, 대량 보관)',
+      qStd: '표준형 (1200px · 70% — 장당 ~120KB, 전표 판독 권장)',
+      qHigh: '고화질 (1600px · 82% — 장당 ~240KB, 정밀 확인용)',
+      lblStamp: '사진 도장 자동 각인',
+      lblStampSub: '차량번호 · 탕수 · 시각을 사진 하단에 자동 표시',
+      cleanSafeNote: '※ 아래 정리 버튼을 눌러도 탕수·시각 숫자 기록은 삭제되지 않으며, 사진 데이터만 안전하게 비워 용량을 확보합니다.',
+      clean7: '7일 지난 사진 정리',
+      clean30: '30일 지난 사진 정리',
+      cleanAllPhotos: '사진만 전체 비우기 (숫자 기록 유지)',
+      diagTitle: '현장 실증 자가점검 (오프라인 · 저장 · 데이터 무결성)',
+      runDiag: '점검 실행',
+      diagStore: '1. 스마트폰 자체저장 (IndexedDB)',
+      diagCam: '2. 카메라 호출 지원 (Native Capture)',
+      diagNet: '3. 오프라인 독립 실행 (네트워크 무의존)',
+      diagPersist: '4. 재실행 데이터 보존 확인',
+      diagIntegrity: '5. 기록·사진 데이터 무결성 점검',
+      ocrNote: '* 본 무료판은 무AI·무외부API·오프라인 전용이며, 문자 자동인식(OCR) 기능은 포함되어 있지 않습니다.',
+      navLedger: '장부',
+      navLogs: '기록',
+      navPhotos: '사진첩',
+      navManage: '관리',
+      camModalTitle: '📷 차량 · 운반전표 촬영',
+      camSelectTruck: '연동할 차량번호 선택 또는 직접 입력',
+      camCustomPh: '미등록 차량번호 직접 입력 (선택)',
+      camCatLabel: '촬영 대상 구분',
+      camAlsoTrip: '촬영 시 탕수 +1 함께 기록',
+      camAlsoTripSub: '끄면 탕수 증가 없이 사진 증빙만 연동 저장',
+      camMemoLabel: '한 줄 메모 (선택)',
+      openCameraBtn: '카메라 바로 촬영',
+      openGalleryBtn: '앨범 선택',
+      editTruckTitle: '차량 정보 · 누계 수정',
+      saveChanges: '저장',
+      deleteTruck: '차량 삭제',
+      savePhotoFile: '폰에 사진 저장',
+      delPhotoOnly: '사진만 삭제',
+      tripBtn: '+1 탕수',
+      camBtn: '📷 촬영',
+      noTrucks: '등록된 차량이 없습니다. 위 [차량 등록] 버튼으로 첫 차량을 추가하세요.',
+      noLogs: '아직 저장된 기록이 없습니다.',
+      noPhotos: '저장된 사진이 없습니다. 장부에서 [📷 촬영] 버튼으로 차량이나 운반전표를 찍어 보세요.',
+      chipZero: '무AI · 무외부API · 무결제',
+      chipIdbOk: '자체저장 정상 (IndexedDB)',
+      chipLsWarn: '보조저장 (localStorage)',
+      chipMemErr: '임시메모리 경고!',
+      chipOffline: '오프라인 모드 ✓',
+      chipOnline: '네트워크 연결됨 (미사용)',
+      cleanedTag: '사진 정리됨',
+      closedTag: '마감완료',
+      tripTag: '탕수',
+      vehicleTag: '차량',
+      slipTag: '전표',
+      directInputOpt: '-- 차량 선택 또는 아래 직접 입력 --',
+      licenseTitle: '저작권 및 이용 안내 · Mudol OS',
+      licenseBody: '본 도구는 개인 및 건설 현장 근로자의 정상적인 업무 목적을 위해 무료로 제공됩니다. 본인 사용 목적의 수정은 허용됩니다. 단, Mudol OS의 사전 승인 없는 원본 및 수정본의 무단 재배포, 상업적 재배포, 무단 판매, 광고·구독 등 수익화 서비스 편입, 저작자(Mudol OS) 표기 삭제는 금지합니다.',
+      licenseWarranty: '본 도구는 현 상태 그대로(AS-IS) 어떠한 보증 없이 제공됩니다. 상업적 이용 또는 별도 제휴는 Mudol OS의 사전 승인이 필요합니다.',
+      licenseShare: '• 공유 안내: 다른 사람에게 나눌 때는 파일 자체를 재배포하지 말고 공식 배포 링크로 공유해 주세요.',
+      licensePrivacy: '• 데이터 보관: 입력한 모든 차량·탕수·사진 기록은 사용자의 스마트폰 안에만 저장되며 폰 밖(외부 서버)으로 전송되지 않습니다.',
+      licenseSettlement: '• 정산 책임: 본 도구는 현장 기록 보조용이며, 최종 수량 확인 및 운반비 정산에 대한 책임은 사용자 본인에게 있습니다. 중요한 기록은 종이 운반일지나 백업을 병행하세요.',
+      retrySaveBtn: '다시 저장',
+      unsavedTag: '미저장'
+    },
+    en: {
+      docTitle: 'Manbo Log Free (Offline + Camera)',
+      appTitle: 'Manbo Log Free',
+      undoBtn: 'Undo',
+      statTrucks: 'Trucks',
+      statToday: 'Today\'s Trips',
+      statTotal: 'Cumulative',
+      statPhotos: 'Photos',
+      quickCam: 'Truck / Delivery Slip',
+      addTruckBtn: 'Add Truck',
+      addTruckTitle: 'Register Truck (Carryover Supported)',
+      lblTruckNum: 'Truck Number (e.g., 1234)',
+      lblCarry: 'Prior Total',
+      lblNote: 'Note (optional)',
+      saveTruckBtn: 'Add Truck',
+      searchTruckPh: 'Quick search truck number...',
+      logListTitle: 'Live Trip & Photo Logs',
+      searchLogPh: 'Search truck number...',
+      fltAll: 'All Logs',
+      fltPhoto: 'With Photo',
+      fltVehicle: 'Vehicle Photo',
+      fltSlip: 'Delivery Slip',
+      galleryTitle: 'Linked Photo Gallery',
+      searchPhotoPh: 'Filter truck number...',
+      catAll: 'All Photos',
+      catVehicle: 'Vehicle',
+      catSlip: 'Delivery Slip',
+      closeDayTitle: 'Close Day · Rollover · CSV Export (Excel-Compatible)',
+      closeDayDesc: 'Export records to an Excel-compatible CSV file and roll today\'s trips into cumulative totals.',
+      exportCsv: 'Export CSV (Excel)',
+      closeDayBtn: 'Close & Rollover',
+      backupJson: 'Full Backup (JSON + Photos)',
+      restoreJson: 'Restore Backup',
+      storageTitle: 'Photo Compression & Storage',
+      usedPhotos: 'Stored Photos:',
+      usedSpace: 'Photo Storage:',
+      lblCompress: 'Auto-Compression Preset (Offline)',
+      qEco: 'Eco (800px · 55% — ~50KB/photo, high capacity)',
+      qStd: 'Standard (1200px · 70% — ~120KB, readable slips)',
+      qHigh: 'High (1600px · 82% — ~240KB, fine details)',
+      lblStamp: 'Automatic Photo Stamp',
+      lblStampSub: 'Burn truck #, trip #, and timestamp onto photo',
+      cleanSafeNote: '* Deleting photos frees storage while keeping every trip count and timestamp record intact.',
+      clean7: 'Delete Photos Older Than 7 Days',
+      clean30: 'Delete Photos Older Than 30 Days',
+      cleanAllPhotos: 'Delete All Photos Only (Keep Counts)',
+      diagTitle: 'Field Self-Test (Offline · Storage · Data Integrity Check)',
+      runDiag: 'Run Check',
+      diagStore: '1. On-Device Storage (IndexedDB)',
+      diagCam: '2. Native Camera Trigger',
+      diagNet: '3. Offline Independence (Zero Network)',
+      diagPersist: '4. Reload Persistence Check',
+      diagIntegrity: '5. Record/Photo Data Integrity Check',
+      ocrNote: '* Offline-only, no AI, no external API, no fees. Optical character recognition (OCR) is not included.',
+      navLedger: 'Ledger',
+      navLogs: 'Logs',
+      navPhotos: 'Photos',
+      navManage: 'Manage',
+      camModalTitle: '📷 Capture Truck / Delivery Slip',
+      camSelectTruck: 'Select Truck or Enter Number',
+      camCustomPh: 'Or type unregistered truck #',
+      camCatLabel: 'Photo Type',
+      camAlsoTrip: 'Also Record +1 Trip',
+      camAlsoTripSub: 'Turn off to attach photo evidence without incrementing trip count',
+      camMemoLabel: 'Short Note (optional)',
+      openCameraBtn: 'Launch Camera',
+      openGalleryBtn: 'Choose from Gallery',
+      editTruckTitle: 'Edit Truck & Carryover',
+      saveChanges: 'Save',
+      deleteTruck: 'Delete Truck',
+      savePhotoFile: 'Save JPG',
+      delPhotoOnly: 'Delete Photo Only',
+      tripBtn: '+1 Trip',
+      camBtn: '📷 Photo',
+      noTrucks: 'No trucks yet. Tap [Add Truck] above to add your first truck.',
+      noLogs: 'No records saved yet.',
+      noPhotos: 'No photos saved yet. Tap [📷 Photo] to capture a truck or delivery slip.',
+      chipZero: 'No AI · No External API · No Fees',
+      chipIdbOk: 'Local Storage OK (IndexedDB)',
+      chipLsWarn: 'Fallback (localStorage)',
+      chipMemErr: 'Memory-Only Warning!',
+      chipOffline: 'Offline Mode ✓',
+      chipOnline: 'Online (Unused)',
+      cleanedTag: 'Photo Deleted',
+      closedTag: 'Closed',
+      tripTag: 'Trip',
+      vehicleTag: 'Vehicle',
+      slipTag: 'Slip',
+      directInputOpt: '-- Select Truck or Enter Below --',
+      licenseTitle: 'Copyright & License · Mudol OS',
+      licenseBody: 'This tool is provided free of charge for personal and normal on-site work use by field workers. Personal modification for your own use is permitted. However, unauthorized redistribution of original or modified copies, commercial redistribution, unauthorized sale, inclusion in monetized services (such as ads or subscriptions), and removal of the Mudol OS attribution are prohibited without prior approval from Mudol OS.',
+      licenseWarranty: 'This tool is provided "AS IS" without warranty of any kind. Commercial use or partnership requires prior approval from Mudol OS.',
+      licenseShare: '• Sharing: To share this tool with others, please share the official link rather than redistributing the file itself.',
+      licensePrivacy: '• Privacy: All truck, trip, and photo records stay strictly on your phone and are never sent outside your device.',
+      licenseSettlement: '• Settlement Responsibility: This tool is a logging aid only; final trip verification and payment settlement remain the user\'s sole responsibility. Keep paper logs or backups for critical records.',
+      retrySaveBtn: 'Retry Save',
+      unsavedTag: 'Unsaved'
+    }
+  };
+
+  /* ================= STATE ================= */
+  const DB_NAME = 'ManboLogFreeOfflineDB';
+  const DB_VER = 1;
+  const LS_FALLBACK_KEY = 'ManboLogFree_Fallback_v7';
+  const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+  let db = null;
+  let storageMode = 'checking'; // 'idb' | 'ls' | 'memory'
+  let persistedBeforeBootAt = null; // Set ONLY when loaded from persistent storage at boot
+  let state = {
+    settings: { lang: 'ko', quality: 'std', stamp: true, lastSavedAt: null, activeDate: null },
+    trucks: [],
+    logs: [],
+    photos: {}
+  };
+  const DOUBLE_TAP_WINDOW_MS = 15000;
+  let tripActionBusy = false;
+  let hasUnsavedChanges = false;
+  let undoStack = [];
+  let pendingCamContext = { truckId: '', truckNumber: '', category: 'vehicle', alsoTrip: true, note: '' };
+  let currentViewerPhotoId = null;
+
+  const QUALITY_MAP = {
+    eco:  { maxDim: 800,  quality: 0.55 },
+    std:  { maxDim: 1200, quality: 0.70 },
+    high: { maxDim: 1600, quality: 0.82 }
+  };
+
+  /* ================= UTILITIES ================= */
+  function isEn() { return state.settings.lang === 'en'; }
+  function t(key) {
+    const lang = state.settings.lang || 'ko';
+    return (I18N[lang] && I18N[lang][key]) || I18N.ko[key] || key;
+  }
+  function isPlainObject(v) {
+    return v !== null && typeof v === 'object' && !Array.isArray(v);
+  }
+  function isSafeImageDataUrl(url) {
+    return typeof url === 'string' && /^data:image\/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(url.trim());
+  }
+  function genId(prefix) {
+    return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+  }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function formatDateParts(ts) {
+    const d = new Date(ts);
+    const dateStr = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    const timeStr = pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+    return { dateStr, timeStr, full: dateStr + ' ' + timeStr };
+  }
+  function escapeHtml(str) {
+    return String(str === undefined || str === null ? '' : str).replace(/[&<>"']/g, function(m) {
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m];
+    });
+  }
+  function safeFileToken(str) {
+    return String(str || 'truck').replace(/[^a-zA-Z0-9\uAC00-\uD7A3_-]/g, '_').slice(0, 40) || 'truck';
+  }
+
+  let toastTimer = null;
+  function showToast(msg, isError) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'toast show' + (isError ? ' error' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = 'toast'; }, isError ? 4200 : 2200);
+  }
+
+  function showAlert(title, msg, isWarn) {
+    const b = document.getElementById('alertBanner');
+    b.innerHTML = '<strong>' + escapeHtml(title) + '</strong>' + escapeHtml(msg);
+    b.className = 'alert-banner show' + (isWarn ? ' warn-mode' : '');
+  }
+
+  function hideAlert() {
+    document.getElementById('alertBanner').className = 'alert-banner';
+  }
+
+  function vibrateSafe(ms) {
+    try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+  }
+
+  /* ================= STORAGE LAYER (Atomic IndexedDB + Fallback) ================= */
+  function openIndexedDB() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error('IndexedDB not supported'));
+      let req;
+      try { req = indexedDB.open(DB_NAME, DB_VER); } catch (err) { return reject(err); }
+      req.onupgradeneeded = function(e) {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'key' });
+        if (!d.objectStoreNames.contains('trucks')) d.createObjectStore('trucks', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('logs')) d.createObjectStore('logs', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('photos')) d.createObjectStore('photos', { keyPath: 'id' });
+      };
+      req.onsuccess = e => resolve(e.target.result);
+      req.onerror = e => reject(e.target.error || new Error('IDB open error'));
+    });
+  }
+
+  // Health check uses dedicated '_health' key ONLY — never touches saved 'settings'
+  function idbHealthCheck() {
+    return new Promise((resolve, reject) => {
+      const marker = Date.now();
+      const tx = db.transaction('meta', 'readwrite');
+      const store = tx.objectStore('meta');
+      store.put({ key: '_health', ts: marker });
+      const getReq = store.get('_health');
+      let readVal = null;
+      getReq.onsuccess = () => { readVal = getReq.result; };
+      tx.oncomplete = () => {
+        if (readVal && readVal.ts === marker) resolve(true);
+        else reject(new Error('IDB health readback mismatch'));
+      };
+      tx.onerror = () => reject(tx.error || new Error('IDB health check error'));
+      tx.onabort = () => reject(tx.error || new Error('IDB health check aborted'));
+    });
+  }
+
+  function idbGetAll(storeName) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, 'readonly');
+      const req = tx.objectStore(storeName).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function idbAtomicWrite(ops) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(['meta', 'trucks', 'logs', 'photos'], 'readwrite');
+      tx.objectStore('meta').put({ key: 'settings', value: state.settings });
+      if (ops.truck) tx.objectStore('trucks').put(ops.truck);
+      if (Array.isArray(ops.trucks)) ops.trucks.forEach(tr => tx.objectStore('trucks').put(tr));
+      if (Array.isArray(ops.photos)) ops.photos.forEach(p => tx.objectStore('photos').put(p));
+      if (Array.isArray(ops.deletePhotoIds)) ops.deletePhotoIds.forEach(pid => tx.objectStore('photos').delete(pid));
+      if (ops.deleteTruckId) tx.objectStore('trucks').delete(ops.deleteTruckId);
+      if (ops.log) tx.objectStore('logs').put(ops.log);
+      if (Array.isArray(ops.logs)) ops.logs.forEach(lg => tx.objectStore('logs').put(lg));
+      if (ops.deleteLogId) tx.objectStore('logs').delete(ops.deleteLogId);
+      if (ops.photo) tx.objectStore('photos').put(ops.photo);
+      if (ops.deletePhotoId) tx.objectStore('photos').delete(ops.deletePhotoId);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error || new Error('IDB write error'));
+      tx.onabort = () => reject(tx.error || new Error('IDB aborted (storage quota exceeded?)'));
+    });
+  }
+
+  function idbFullReplace() {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(['meta', 'trucks', 'logs', 'photos'], 'readwrite');
+      tx.objectStore('trucks').clear();
+      tx.objectStore('logs').clear();
+      tx.objectStore('photos').clear();
+      tx.objectStore('meta').put({ key: 'settings', value: state.settings });
+      state.trucks.forEach(tr => tx.objectStore('trucks').put(tr));
+      state.logs.forEach(lg => tx.objectStore('logs').put(lg));
+      Object.keys(state.photos).forEach(pid => tx.objectStore('photos').put(state.photos[pid]));
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error || new Error('IDB full save error'));
+      tx.onabort = () => reject(tx.error || new Error('IDB full save aborted (quota?)'));
+    });
+  }
+
+  function saveFallbackLS() {
+    localStorage.setItem(LS_FALLBACK_KEY, JSON.stringify(state));
+  }
+
+  function applyLoadedSettings(rawSettings) {
+    if (!isPlainObject(rawSettings)) return;
+    if (rawSettings.lang === 'ko' || rawSettings.lang === 'en') state.settings.lang = rawSettings.lang;
+    if (rawSettings.quality === 'eco' || rawSettings.quality === 'std' || rawSettings.quality === 'high') {
+      state.settings.quality = rawSettings.quality;
+    }
+    if (typeof rawSettings.stamp === 'boolean') state.settings.stamp = rawSettings.stamp;
+    if (typeof rawSettings.lastSavedAt === 'number' && isFinite(rawSettings.lastSavedAt) && rawSettings.lastSavedAt > 0) {
+      state.settings.lastSavedAt = rawSettings.lastSavedAt;
+      persistedBeforeBootAt = rawSettings.lastSavedAt;
+    }
+    if (typeof rawSettings.activeDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rawSettings.activeDate)) {
+      state.settings.activeDate = rawSettings.activeDate;
+    }
+  }
+
+  /* ---- v7.4.3: 저장소 합치기 도우미 (기존 기록을 지우지 않고 합침) ---- */
+  async function readIdbSnapshot() {
+    const [metaRows, truckRows, logRows, photoRows] = await Promise.all([
+      idbGetAll('meta'), idbGetAll('trucks'), idbGetAll('logs'), idbGetAll('photos')
+    ]);
+    const setRow = metaRows.find(r => r.key === 'settings');
+    const photos = {};
+    photoRows.forEach(p => {
+      if (p && typeof p.id === 'string' && !UNSAFE_KEYS.has(p.id)) photos[p.id] = p;
+    });
+    return {
+      settings: (setRow && isPlainObject(setRow.value)) ? setRow.value : null,
+      trucks: truckRows.filter(isPlainObject).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)),
+      logs: logRows.filter(isPlainObject).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)),
+      photos: photos
+    };
+  }
+
+  function readLsSnapshot() {
+    const empty = { settings: null, trucks: [], logs: [], photos: {} };
+    const raw = localStorage.getItem(LS_FALLBACK_KEY);
+    if (!raw) return empty;
+    const p = JSON.parse(raw); // 깨진 데이터면 throw → 호출한 쪽에서 덮어쓰기를 막음
+    if (!isPlainObject(p)) return empty;
+    const photos = {};
+    if (isPlainObject(p.photos)) {
+      Object.keys(p.photos).forEach(k => {
+        if (!UNSAFE_KEYS.has(k) && isPlainObject(p.photos[k])) photos[k] = p.photos[k];
+      });
+    }
+    return {
+      settings: isPlainObject(p.settings) ? p.settings : null,
+      trucks: Array.isArray(p.trucks) ? p.trucks.filter(isPlainObject) : [],
+      logs: Array.isArray(p.logs) ? p.logs.filter(isPlainObject) : [],
+      photos: photos
+    };
+  }
+
+  function nonNegInt(v) {
+    return (Number.isInteger(v) && v > 0) ? v : 0;
+  }
+
+  // 날짜가 지난 묶음은 오늘 탕수를 누계로 넘기고 지난 기록을 마감 처리 (메모리 안에서만)
+  function rollSnapshotToToday(snap, todayStr) {
+    let ref = (snap.settings && typeof snap.settings.activeDate === 'string') ? snap.settings.activeDate : null;
+    if (!ref) {
+      const open = snap.logs.find(l => !l.rolledOver && typeof l.dateStr === 'string');
+      ref = open ? open.dateStr : todayStr;
+    }
+    if (ref === todayStr) return;
+    snap.trucks.forEach(tr => {
+      tr.carryover = nonNegInt(tr.carryover) + nonNegInt(tr.today);
+      tr.today = 0;
+    });
+    snap.logs.forEach(lg => {
+      if (!lg.rolledOver && lg.dateStr !== todayStr) lg.rolledOver = true;
+    });
+  }
+
+  // snap(다른 저장소의 기록)을 현재 state에 합침. 기록·사진은 ID 기준으로 빠짐없이 추가.
+  // 같은 번호 차량: 오늘 탕수는 더하고, 누계는 큰 값을 남김(이중 입력으로 부풀지 않게).
+  function mergeSnapshotIntoState(snap) {
+    const idMap = {};
+    let matchedTrucks = 0;
+    const addedPhotos = [];
+    snap.trucks.forEach(st => {
+      if (typeof st.id !== 'string' || !st.id.trim() || UNSAFE_KEYS.has(st.id)) return;
+      if (typeof st.number !== 'string' || !st.number.trim()) return;
+      const num = st.number.trim();
+      const byId = state.trucks.find(x => x.id === st.id);
+      if (byId) { idMap[st.id] = byId.id; return; }
+      const byNum = state.trucks.find(x => x.number.toLowerCase() === num.toLowerCase());
+      if (byNum) {
+        idMap[st.id] = byNum.id;
+        byNum.today = nonNegInt(byNum.today) + nonNegInt(st.today);
+        byNum.carryover = Math.max(nonNegInt(byNum.carryover), nonNegInt(st.carryover));
+        if ((st.lastTime || 0) > (byNum.lastTime || 0)) byNum.lastTime = st.lastTime;
+        if (!byNum.note && typeof st.note === 'string') byNum.note = st.note.trim();
+        matchedTrucks++;
+      } else {
+        state.trucks.push({
+          id: st.id,
+          number: num,
+          note: typeof st.note === 'string' ? st.note.trim() : '',
+          carryover: nonNegInt(st.carryover),
+          today: nonNegInt(st.today),
+          lastTime: (typeof st.lastTime === 'number' && st.lastTime > 0) ? st.lastTime : null,
+          createdAt: typeof st.createdAt === 'number' ? st.createdAt : Date.now()
+        });
+        idMap[st.id] = st.id;
+      }
+    });
+
+    const logIds = new Set(state.logs.map(l => l.id));
+    let addedLogs = 0;
+    snap.logs.forEach(lg => {
+      if (typeof lg.id !== 'string' || !lg.id || UNSAFE_KEYS.has(lg.id) || logIds.has(lg.id)) return;
+      if (typeof lg.truckNumber !== 'string' || typeof lg.timestamp !== 'number') return;
+      const copy = Object.assign({}, lg);
+      if (idMap[copy.truckId]) copy.truckId = idMap[copy.truckId];
+      else if (!state.trucks.some(x => x.id === copy.truckId)) copy.truckDeleted = true;
+      copy.savedOk = true;
+      if (copy.hasPhoto) {
+        const pid = copy.photoId;
+        if (typeof pid === 'string' && state.photos[pid]) {
+          // 이미 있음
+        } else if (typeof pid === 'string' && !UNSAFE_KEYS.has(pid) && snap.photos[pid]) {
+          state.photos[pid] = snap.photos[pid];
+          addedPhotos.push(snap.photos[pid]);
+        } else {
+          copy.hasPhoto = false; copy.photoId = null; copy.photoCleaned = true;
+        }
+      }
+      state.logs.push(copy);
+      logIds.add(copy.id);
+      addedLogs++;
+    });
+    state.logs.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    return { addedLogs: addedLogs, matchedTrucks: matchedTrucks, addedPhotos: addedPhotos };
+  }
+
+  function mergeNoticeText(r) {
+    if (isEn()) {
+      return 'Merged ' + r.addedLogs + ' record(s) without deleting existing data.' +
+        (r.matchedTrucks ? (' ' + r.matchedTrucks + ' truck(s) with the same number: today\'s trips were added, the larger cumulative total was kept. Please check totals against your paper log.') : '');
+    }
+    return '기존 장부를 지우지 않고 기록 ' + r.addedLogs + '건을 합쳤습니다.' +
+      (r.matchedTrucks ? (' 같은 번호 차량 ' + r.matchedTrucks + '대는 오늘 탕수를 더하고 누계는 큰 값을 남겼으니, 종이 운반일지와 누계를 한 번 맞춰 보세요.') : '');
+  }
+
+  // 부팅 때: IndexedDB는 정상인데 예전에 보조저장소(localStorage)로 따로 저장된 기록이 남아 있으면 합침
+  async function mergeLeftoverFallbackAtBoot() {
+    if (storageMode !== 'idb') return;
+    let raw = null;
+    let lsSnap = null;
+    try {
+      raw = localStorage.getItem(LS_FALLBACK_KEY);
+      if (!raw) return;
+      lsSnap = readLsSnapshot();
+    } catch (e) { return; }
+    if (!lsSnap.logs.length && !lsSnap.trucks.length) return;
+
+    const todayStr = formatDateParts(Date.now()).dateStr;
+    const backup = {
+      settings: Object.assign({}, state.settings),
+      trucksJson: JSON.stringify(state.trucks),
+      logsJson: JSON.stringify(state.logs),
+      photos: Object.assign({}, state.photos)
+    };
+    rollSnapshotToToday({ settings: state.settings, trucks: state.trucks, logs: state.logs }, todayStr);
+    rollSnapshotToToday(lsSnap, todayStr);
+    const r = mergeSnapshotIntoState(lsSnap);
+    state.settings.activeDate = todayStr;
+
+    const ok = await persistRecord({ trucks: state.trucks, logs: state.logs, photos: r.addedPhotos });
+    if (!ok) {
+      // 합치기 실패 → 원래대로 되돌리고 보조저장 기록은 그대로 둠(다음 실행 때 다시 시도)
+      state.settings = backup.settings;
+      state.trucks = JSON.parse(backup.trucksJson);
+      state.logs = JSON.parse(backup.logsJson);
+      state.photos = backup.photos;
+      hasUnsavedChanges = false;
+      showAlert(
+        isEn() ? 'Separate fallback records found — merge postponed' : '따로 저장된 보조 기록 발견 — 합치기 보류',
+        isEn()
+          ? 'Could not merge records saved earlier in fallback storage (storage may be full). Free photo space in [Manage] and reopen the app to retry. Nothing was deleted.'
+          : '예전에 보조저장소로 따로 저장된 기록을 합치지 못했습니다(저장공간 부족 가능). [관리]에서 사진을 정리한 뒤 앱을 다시 열면 다시 합칩니다. 지워진 기록은 없습니다.',
+        true
+      );
+      return;
+    }
+    try { localStorage.setItem(LS_FALLBACK_KEY + '_merged_' + todayStr, raw); } catch (e) {}
+    try { localStorage.removeItem(LS_FALLBACK_KEY); } catch (e) {}
+    showAlert(isEn() ? 'Fallback records merged' : '따로 저장됐던 보조 기록을 합쳤습니다', mergeNoticeText(r), true);
+  }
+
+  // 다시 저장 때: 임시메모리로 쌓인 기록을 저장소에 "덮어쓰지 않고" 합쳐 저장
+  async function saveMemorySessionSafely() {
+    const todayStr = formatDateParts(Date.now()).dateStr;
+    const mem = {
+      settings: Object.assign({}, state.settings),
+      trucks: state.trucks,
+      logs: state.logs,
+      photos: state.photos
+    };
+    let disk;
+    try {
+      disk = (storageMode === 'idb') ? await readIdbSnapshot() : readLsSnapshot();
+    } catch (e) {
+      storageMode = 'memory';
+      updateStatusChips();
+      showAlert(
+        isEn() ? 'RETRY STOPPED — existing data protected' : '다시 저장 중단 — 기존 장부 보호',
+        isEn()
+          ? 'Could not read the existing saved data, so nothing was overwritten. Export a JSON/CSV backup now.'
+          : '기존 저장 기록을 읽지 못해 덮어쓰지 않았습니다. 지금 [관리 → 전체 백업(JSON)] 또는 [CSV 저장]을 해 두세요.',
+        false
+      );
+      renderAll();
+      return false;
+    }
+    rollSnapshotToToday(disk, todayStr);
+    rollSnapshotToToday(mem, todayStr);
+    state.trucks = disk.trucks;
+    state.logs = disk.logs;
+    state.photos = disk.photos;
+    const r = mergeSnapshotIntoState(mem);
+    state.settings.activeDate = todayStr;
+
+    const ok = await persistRecord({ trucks: state.trucks, logs: state.logs, photos: r.addedPhotos });
+    if (!ok) {
+      state.trucks = mem.trucks;
+      state.logs = mem.logs;
+      state.photos = mem.photos;
+      state.settings = mem.settings;
+      storageMode = 'memory';
+      hasUnsavedChanges = true;
+      updateStatusChips();
+      renderAll();
+      runDiagnostics();
+      return false;
+    }
+    hasUnsavedChanges = false;
+    undoStack = [];
+    showAlert(isEn() ? 'Unsaved records saved' : '미저장 기록 저장 완료', mergeNoticeText(r), true);
+    updateStatusChips();
+    renderAll();
+    runDiagnostics();
+    showToast(isEn() ? 'Saved & merged!' : '미저장 기록을 합쳐 저장했습니다!');
+    return true;
+  }
+
+  async function initStorage() {
+    persistedBeforeBootAt = null;
+    try {
+      db = await openIndexedDB();
+      await idbHealthCheck();
+      storageMode = 'idb';
+      const snap = await readIdbSnapshot();
+      if (snap.settings) applyLoadedSettings(snap.settings);
+      state.trucks = snap.trucks;
+      state.logs = snap.logs;
+      state.photos = snap.photos;
+      // 브라우저가 공간 부족 때 기록을 임의로 지우지 않도록 영구 보관 요청
+      try {
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      } catch (e) {}
+    } catch (err) {
+      try {
+        const testKey = '__manbo_test__';
+        localStorage.setItem(testKey, '1');
+        if (localStorage.getItem(testKey) !== '1') throw new Error('localStorage readback failed');
+        localStorage.removeItem(testKey);
+        storageMode = 'ls';
+        const raw = localStorage.getItem(LS_FALLBACK_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (isPlainObject(parsed)) {
+            applyLoadedSettings(parsed.settings);
+            state.trucks = Array.isArray(parsed.trucks) ? parsed.trucks : [];
+            state.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+            state.photos = {};
+            if (isPlainObject(parsed.photos)) {
+              Object.keys(parsed.photos).forEach(k => {
+                if (!UNSAFE_KEYS.has(k)) state.photos[k] = parsed.photos[k];
+              });
+            }
+          }
+        }
+        showAlert(
+          isEn() ? 'Fallback Storage Mode (localStorage)' : '보조 저장 모드 (localStorage)',
+          isEn()
+            ? 'IndexedDB is restricted in this viewer. Photo capacity is limited (~5MB). Open in Samsung Internet/Chrome or back up JSON frequently.'
+            : '현재 파일 뷰어에서 대용량 저장소(IndexedDB)가 제한되어 보조 저장소로 실행 중입니다. 사진 용량이 제한되니 삼성 인터넷/크롬으로 열거나 JSON 백업을 권장합니다.',
+          true
+        );
+      } catch (lsErr) {
+        storageMode = 'memory';
+        showAlert(
+          isEn() ? 'CRITICAL: Storage Blocked in Current Viewer!' : '주의: 현재 뷰어에서 영구 저장이 차단됨!',
+          isEn()
+            ? 'Browser storage is blocked (common in Android content:// HTML Viewer). Closing this page will lose data unless you save a JSON/CSV backup first!'
+            : '안드로이드 기본 HTML 뷰어(content://) 등에서는 브라우저 영구 저장소가 차단될 수 있습니다. 닫기 전 [관리 → 전체 백업(JSON)]으로 저장하거나 삼성 인터넷/크롬에서 여세요!',
+          false
+        );
+      }
+    }
+    updateStatusChips();
+  }
+
+  async function persistRecord(ops) {
+    if (storageMode !== 'idb' && storageMode !== 'ls') {
+      showAlert(
+        isEn() ? 'SAVE FAILED — Memory-Only Mode' : '영구 저장 실패 — 임시메모리 모드 경고',
+        isEn()
+          ? 'Device storage is blocked in this viewer. Changes are NOT permanently saved. Download a JSON/CSV backup before closing, or open in Samsung Internet/Chrome.'
+          : '현재 뷰어에서 스마트폰 영구 저장소가 차단되어 있습니다. 기록이 영구 저장되지 않았으니 닫기 전 JSON/CSV 백업을 저장하거나 삼성 인터넷/크롬에서 여세요.',
+        false
+      );
+      hasUnsavedChanges = true;
+      showToast(isEn() ? 'Not saved permanently! (Memory-only)' : '영구 저장 실패! (임시메모리 모드)', true);
+      return false;
+    }
+
+    const prevSavedAt = state.settings.lastSavedAt;
+    state.settings.lastSavedAt = Date.now();
+    try {
+      if (storageMode === 'idb') {
+        await idbAtomicWrite(ops);
+      } else {
+        saveFallbackLS();
+      }
+      return true;
+    } catch (err) {
+      // Only try numeric-only fallback if a persistent storage backend is active
+      if (ops.photo && ops.log && (storageMode === 'idb' || storageMode === 'ls')) {
+        const droppedPhotoId = ops.photo.id;
+        const backupPhoto = state.photos[droppedPhotoId];
+        delete state.photos[droppedPhotoId];
+        ops.log.hasPhoto = false;
+        ops.log.photoId = null;
+        ops.log.photoCleaned = true;
+        try {
+          if (storageMode === 'idb') {
+            await idbAtomicWrite({ truck: ops.truck, log: ops.log });
+          } else {
+            saveFallbackLS();
+          }
+          showAlert(
+            isEn() ? 'STORAGE FULL — Count Saved, Photo Skipped!' : '저장공간 부족 — 탕수 숫자는 영구 저장됨, 사진 저장 실패!',
+            isEn()
+              ? 'Device storage is full (' + err.message + '). Your trip count was saved to device storage, but the photo could not be stored. Delete old photos in [Manage].'
+              : '스마트폰 저장 공간이 부족합니다 (' + err.message + '). 탕수·시각 숫자 기록은 영구 저장했지만 사진은 저장하지 못했습니다. [관리]에서 오래된 사진을 정리하세요.',
+            false
+          );
+          showToast(isEn() ? 'Count saved; photo skipped (storage full)' : '탕수 영구 저장됨 · 사진 저장 실패(용량 부족)', true);
+          return true;
+        } catch (retryErr) {
+          if (backupPhoto) {
+            state.photos[droppedPhotoId] = backupPhoto;
+            ops.log.hasPhoto = true;
+            ops.log.photoId = droppedPhotoId;
+            ops.log.photoCleaned = false;
+          }
+        }
+      }
+      state.settings.lastSavedAt = prevSavedAt;
+      showAlert(
+        isEn() ? 'SAVE FAILED — Device Storage Error' : '영구 저장 실패 — 기록 유실 주의',
+        isEn()
+          ? 'Could not write to device storage (' + err.message + '). Delete old photos in [Manage] or download a JSON backup immediately.'
+          : '스마트폰 저장소 기록에 실패했습니다 (' + err.message + '). [관리] 탭에서 사진을 정리하거나 지금 즉시 JSON 백업을 저장하세요.',
+        false
+      );
+      hasUnsavedChanges = true;
+      showToast(isEn() ? 'Save failed! Check red banner.' : '영구 저장 실패! 상단 빨간 알림 확인!', true);
+      return false;
+    }
+  }
+
+  async function persistFullState() {
+    if (storageMode !== 'idb' && storageMode !== 'ls') {
+      showAlert(
+        isEn() ? 'FULL SAVE FAILED — Memory-Only Mode' : '전체 영구 저장 실패 — 임시메모리 모드',
+        isEn()
+          ? 'Device storage is blocked. Data is NOT permanently saved. Export JSON/CSV backup immediately.'
+          : '영구 저장소가 차단되어 데이터가 저장되지 않았습니다. 즉시 JSON/CSV 백업을 내려받으세요.',
+        false
+      );
+      hasUnsavedChanges = true;
+      showToast(isEn() ? 'Not saved permanently! (Memory-only)' : '영구 저장 실패! (임시메모리 모드)', true);
+      return false;
+    }
+
+    const prevSavedAt = state.settings.lastSavedAt;
+    state.settings.lastSavedAt = Date.now();
+    try {
+      if (storageMode === 'idb') {
+        await idbFullReplace();
+      } else {
+        saveFallbackLS();
+      }
+      return true;
+    } catch (err) {
+      state.settings.lastSavedAt = prevSavedAt;
+      showAlert(isEn() ? 'FULL SAVE FAILED' : '전체 저장 실패 경고', err.message, false);
+      hasUnsavedChanges = true;
+      showToast(isEn() ? 'Save failed! Check banner.' : '저장 실패! 상단 알림 확인!', true);
+      return false;
+    }
+  }
+
+  async function probeStorageForRetry() {
+    if (storageMode === 'idb' || storageMode === 'ls') return true;
+    try {
+      db = await openIndexedDB();
+      await idbHealthCheck();
+      storageMode = 'idb';
+      updateStatusChips();
+      return true;
+    } catch (e) {}
+    try {
+      const k = '__manbo_retry_probe__';
+      localStorage.setItem(k, '1');
+      if (localStorage.getItem(k) === '1') {
+        localStorage.removeItem(k);
+        storageMode = 'ls';
+        updateStatusChips();
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  async function retrySaveUnsaved() {
+    const wasMemory = storageMode === 'memory';
+    await probeStorageForRetry();
+    if (storageMode !== 'idb' && storageMode !== 'ls') {
+      showAlert(
+        isEn() ? 'RETRY FAILED — Storage Still Blocked' : '다시 저장 실패 — 현재 뷰어에서 영구 저장 차단됨',
+        isEn()
+          ? 'This viewer still blocks device storage. Use [Manage -> Full Backup (JSON)] or [Export CSV] before closing, and open this file in Samsung Internet or Chrome.'
+          : '현재 뷰어에서 여전히 영구 저장이 차단되어 있습니다. 닫기 전 [관리 → 전체 백업(JSON)] 또는 [CSV 저장]으로 기록을 보관한 뒤 삼성 인터넷/크롬으로 여세요.',
+        false
+      );
+      showToast(isEn() ? 'Storage blocked. Export JSON/CSV backup!' : '저장 차단됨. JSON/CSV 백업을 저장하세요!', true);
+      renderAll();
+      return false;
+    }
+
+    // 임시메모리에서 막 저장소가 열린 경우: 통째 덮어쓰기(clear) 대신 기존 장부와 합쳐 저장
+    if (wasMemory) return await saveMemorySessionSafely();
+
+    const prevSavedFlags = state.logs.map(l => ({ l, savedOk: l.savedOk }));
+    const unsavedCnt = prevSavedFlags.filter(x => x.savedOk === false).length;
+    state.logs.forEach(l => { l.savedOk = true; });
+
+    const ok = await persistFullState();
+    if (ok) {
+      hasUnsavedChanges = false;
+      hideAlert();
+      updateStatusChips();
+      renderAll();
+      runDiagnostics();
+      showToast(isEn()
+        ? ('Saved ' + (unsavedCnt || 'all') + ' unsaved record(s)!')
+        : ('미저장 기록 ' + (unsavedCnt ? (unsavedCnt + '건 ') : '') + '다시 저장 완료!')
+      );
+      return true;
+    }
+
+    prevSavedFlags.forEach(item => { item.l.savedOk = item.savedOk; });
+    hasUnsavedChanges = true;
+    renderAll();
+    runDiagnostics();
+    return false;
+  }
+
+  /* ================= STRICT JSON BACKUP VALIDATOR ================= */
+  function validateBackupPayload(parsed) {
+    if (!isPlainObject(parsed)) return { ok: false, reason: isEn() ? 'Root JSON must be an object.' : '백업 파일 최상위 형식이 올바르지 않습니다.' };
+    const incoming = isPlainObject(parsed.state) ? parsed.state : parsed;
+    if (!Array.isArray(incoming.trucks) || !Array.isArray(incoming.logs)) {
+      return { ok: false, reason: isEn() ? 'Missing trucks or logs array.' : '차량(trucks) 또는 기록(logs) 배열이 없습니다.' };
+    }
+    if (incoming.photos !== undefined && !isPlainObject(incoming.photos)) {
+      return { ok: false, reason: isEn() ? 'Invalid photos map structure.' : '사진(photos) 데이터 구조가 올바르지 않습니다.' };
+    }
+    if (incoming.settings !== undefined && !isPlainObject(incoming.settings)) {
+      return { ok: false, reason: isEn() ? 'Invalid settings object.' : '설정(settings) 데이터 구조가 올바르지 않습니다.' };
+    }
+
+    // 1. Validate settings
+    const cleanSettings = {
+      lang: state.settings.lang,
+      quality: state.settings.quality,
+      stamp: state.settings.stamp,
+      lastSavedAt: state.settings.lastSavedAt,
+      activeDate: state.settings.activeDate
+    };
+    if (isPlainObject(incoming.settings)) {
+      const s = incoming.settings;
+      if (s.lang !== undefined) {
+        if (s.lang !== 'ko' && s.lang !== 'en') return { ok: false, reason: isEn() ? 'Invalid language setting.' : '언어 설정 값이 올바르지 않습니다.' };
+        cleanSettings.lang = s.lang;
+      }
+      if (s.quality !== undefined) {
+        if (s.quality !== 'eco' && s.quality !== 'std' && s.quality !== 'high') {
+          return { ok: false, reason: isEn() ? 'Invalid compression quality setting.' : '사진 압축 설정 값이 올바르지 않습니다.' };
+        }
+        cleanSettings.quality = s.quality;
+      }
+      if (s.stamp !== undefined) {
+        if (typeof s.stamp !== 'boolean') return { ok: false, reason: isEn() ? 'Invalid stamp setting type.' : '도장 설정 자료형이 올바르지 않습니다.' };
+        cleanSettings.stamp = s.stamp;
+      }
+      if (s.lastSavedAt !== undefined && s.lastSavedAt !== null) {
+        if (typeof s.lastSavedAt !== 'number' || !isFinite(s.lastSavedAt) || s.lastSavedAt <= 0) {
+          return { ok: false, reason: isEn() ? 'Invalid lastSavedAt timestamp.' : '최근 저장 시각 형식이 올바르지 않습니다.' };
+        }
+        cleanSettings.lastSavedAt = s.lastSavedAt;
+      }
+      if (s.activeDate !== undefined && s.activeDate !== null) {
+        if (typeof s.activeDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.activeDate)) {
+          return { ok: false, reason: isEn() ? 'Invalid activeDate format.' : '기준 날짜(activeDate) 형식이 올바르지 않습니다.' };
+        }
+        cleanSettings.activeDate = s.activeDate;
+      }
+    }
+
+    // 2. Validate trucks (types, non-empty fields, unique ID & unique number)
+    const truckIdSet = new Set();
+    const truckNumSet = new Set();
+    const cleanTrucks = [];
+    for (let i = 0; i < incoming.trucks.length; i++) {
+      const tr = incoming.trucks[i];
+      if (!isPlainObject(tr)) return { ok: false, reason: (isEn() ? 'Invalid truck object at index ' : '차량 데이터 형식 오류 #') + i };
+      if (typeof tr.id !== 'string' || !tr.id.trim() || UNSAFE_KEYS.has(tr.id.trim())) {
+        return { ok: false, reason: (isEn() ? 'Invalid truck ID at index ' : '잘못된 차량 ID #') + i };
+      }
+      const tid = tr.id.trim();
+      if (truckIdSet.has(tid)) return { ok: false, reason: (isEn() ? 'Duplicate truck ID: ' : '중복된 차량 ID: ') + tid };
+      truckIdSet.add(tid);
+
+      if (typeof tr.number !== 'string' || !tr.number.trim()) {
+        return { ok: false, reason: (isEn() ? 'Missing truck number at index ' : '차량번호 누락 #') + i };
+      }
+      const num = tr.number.trim();
+      const numKey = num.toLowerCase();
+      if (truckNumSet.has(numKey)) return { ok: false, reason: (isEn() ? 'Duplicate truck number: ' : '중복된 차량번호: ') + num };
+      truckNumSet.add(numKey);
+
+      const carryover = tr.carryover === undefined ? 0 : tr.carryover;
+      const today = tr.today === undefined ? 0 : tr.today;
+      if (!Number.isInteger(carryover) || carryover < 0 || !Number.isInteger(today) || today < 0) {
+        return { ok: false, reason: (isEn() ? 'Invalid trip counter on truck: ' : '차량 탕수/누계 숫자 오류: ') + num };
+      }
+      if (tr.note !== undefined && typeof tr.note !== 'string') {
+        return { ok: false, reason: (isEn() ? 'Invalid note type on truck: ' : '차량 메모 자료형 오류: ') + num };
+      }
+      if (tr.lastTime !== undefined && tr.lastTime !== null && (typeof tr.lastTime !== 'number' || !isFinite(tr.lastTime) || tr.lastTime <= 0)) {
+        return { ok: false, reason: (isEn() ? 'Invalid lastTime on truck: ' : '차량 최근시각 오류: ') + num };
+      }
+      if (tr.createdAt !== undefined && (typeof tr.createdAt !== 'number' || !isFinite(tr.createdAt) || tr.createdAt < 0)) {
+        return { ok: false, reason: (isEn() ? 'Invalid createdAt on truck: ' : '차량 등록시각 오류: ') + num };
+      }
+
+      cleanTrucks.push({
+        id: tid,
+        number: num,
+        note: typeof tr.note === 'string' ? tr.note.trim() : '',
+        carryover: carryover,
+        today: today,
+        lastTime: tr.lastTime || null,
+        createdAt: typeof tr.createdAt === 'number' ? tr.createdAt : Date.now()
+      });
+    }
+
+    // 3. Validate photos (strict safe image dataUrl, types, key === id, no unsafe keys)
+    const cleanPhotos = {};
+    const rawPhotos = incoming.photos || {};
+    const photoKeys = Object.keys(rawPhotos);
+    for (let i = 0; i < photoKeys.length; i++) {
+      const k = photoKeys[i];
+      if (!k || UNSAFE_KEYS.has(k)) return { ok: false, reason: isEn() ? 'Unsafe photo key detected.' : '허용되지 않는 사진 키가 포함되어 있습니다.' };
+      const p = rawPhotos[k];
+      if (!isPlainObject(p)) return { ok: false, reason: (isEn() ? 'Invalid photo entry: ' : '사진 데이터 형식 오류: ') + k };
+      if (typeof p.id !== 'string' || p.id !== k) {
+        return { ok: false, reason: (isEn() ? 'Photo ID mismatch for key: ' : '사진 ID 불일치: ') + k };
+      }
+      if (typeof p.logId !== 'string' || !p.logId.trim()) {
+        return { ok: false, reason: (isEn() ? 'Photo missing logId: ' : '사진-기록 연결 ID 누락: ') + k };
+      }
+      if (typeof p.truckNumber !== 'string' || !p.truckNumber.trim()) {
+        return { ok: false, reason: (isEn() ? 'Photo missing truckNumber: ' : '사진 차량번호 누락: ') + k };
+      }
+      if (p.category !== 'vehicle' && p.category !== 'slip') {
+        return { ok: false, reason: (isEn() ? 'Invalid photo category: ' : '사진 구분 오류: ') + k };
+      }
+      if (typeof p.timestamp !== 'number' || !isFinite(p.timestamp) || p.timestamp <= 0) {
+        return { ok: false, reason: (isEn() ? 'Invalid photo timestamp: ' : '사진 시각 오류: ') + k };
+      }
+      if (typeof p.sizeBytes !== 'number' || !isFinite(p.sizeBytes) || p.sizeBytes < 0 ||
+          typeof p.width !== 'number' || !isFinite(p.width) || p.width < 0 ||
+          typeof p.height !== 'number' || !isFinite(p.height) || p.height < 0) {
+        return { ok: false, reason: (isEn() ? 'Invalid photo dimensions/size: ' : '사진 크기/용량 정보 오류: ') + k };
+      }
+      if (!isSafeImageDataUrl(p.dataUrl)) {
+        return { ok: false, reason: (isEn() ? 'Blocked unsafe image dataUrl: ' : '안전하지 않은 사진 주소(dataUrl) 차단됨: ') + k };
+      }
+      cleanPhotos[k] = {
+        id: k,
+        logId: p.logId.trim(),
+        truckNumber: p.truckNumber.trim(),
+        category: p.category,
+        timestamp: p.timestamp,
+        sizeBytes: Math.round(p.sizeBytes),
+        width: Math.round(p.width),
+        height: Math.round(p.height),
+        dataUrl: p.dataUrl.trim()
+      };
+    }
+
+    // 4. Validate logs (types, unique ID, truck link & 1:1 photo link integrity)
+    const logIdSet = new Set();
+    const referencedPhotoIds = new Set();
+    const cleanLogs = [];
+    for (let i = 0; i < incoming.logs.length; i++) {
+      const lg = incoming.logs[i];
+      if (!isPlainObject(lg)) return { ok: false, reason: (isEn() ? 'Invalid log object at index ' : '기록 데이터 형식 오류 #') + i };
+      if (typeof lg.id !== 'string' || !lg.id.trim() || UNSAFE_KEYS.has(lg.id.trim())) {
+        return { ok: false, reason: (isEn() ? 'Invalid log ID at index ' : '잘못된 기록 ID #') + i };
+      }
+      const lid = lg.id.trim();
+      if (logIdSet.has(lid)) return { ok: false, reason: (isEn() ? 'Duplicate log ID: ' : '중복된 기록 ID: ') + lid };
+      logIdSet.add(lid);
+
+      if (typeof lg.truckId !== 'string' || !lg.truckId.trim()) {
+        return { ok: false, reason: (isEn() ? 'Missing truckId in log: ' : '기록의 차량 연결 ID 누락: ') + lid };
+      }
+      const ltid = lg.truckId.trim();
+      const truckDeleted = lg.truckDeleted === true;
+      if (!truckIdSet.has(ltid) && !truckDeleted) {
+        return { ok: false, reason: (isEn() ? 'Log references unknown truckId: ' : '존재하지 않는 차량과 연결된 기록 발견: ') + lid };
+      }
+
+      if (typeof lg.truckNumber !== 'string' || !lg.truckNumber.trim()) {
+        return { ok: false, reason: (isEn() ? 'Missing truckNumber in log: ' : '기록의 차량번호 누락: ') + lid };
+      }
+      const tripNo = lg.tripNo === undefined ? 0 : lg.tripNo;
+      if (!Number.isInteger(tripNo) || tripNo < 0) {
+        return { ok: false, reason: (isEn() ? 'Invalid tripNo in log: ' : '기록 탕수 오류: ') + lid };
+      }
+      if (typeof lg.timestamp !== 'number' || !isFinite(lg.timestamp) || lg.timestamp <= 0) {
+        return { ok: false, reason: (isEn() ? 'Invalid timestamp in log: ' : '기록 시각 오류: ') + lid };
+      }
+      if (typeof lg.dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(lg.dateStr) ||
+          typeof lg.timeStr !== 'string' || !/^\d{2}:\d{2}:\d{2}$/.test(lg.timeStr)) {
+        return { ok: false, reason: (isEn() ? 'Invalid date/time format in log: ' : '기록 날짜/시각 문자열 오류: ') + lid };
+      }
+      if (lg.category !== 'trip' && lg.category !== 'vehicle' && lg.category !== 'slip') {
+        return { ok: false, reason: (isEn() ? 'Invalid category in log: ' : '기록 구분 오류: ') + lid };
+      }
+      if (typeof lg.hasPhoto !== 'boolean') {
+        return { ok: false, reason: (isEn() ? 'Invalid hasPhoto flag in log: ' : '기록 사진여부 자료형 오류: ') + lid };
+      }
+      if (lg.note !== undefined && typeof lg.note !== 'string') {
+        return { ok: false, reason: (isEn() ? 'Invalid note type in log: ' : '기록 메모 자료형 오류: ') + lid };
+      }
+
+      let linkedPhotoId = null;
+      if (lg.hasPhoto) {
+        if (typeof lg.photoId !== 'string' || !lg.photoId.trim() || !cleanPhotos[lg.photoId.trim()]) {
+          return { ok: false, reason: (isEn() ? 'Log photo link broken: ' : '기록과 연결된 사진이 누락됨: ') + lid };
+        }
+        linkedPhotoId = lg.photoId.trim();
+        if (referencedPhotoIds.has(linkedPhotoId)) {
+          return { ok: false, reason: (isEn() ? 'Duplicate photo reference: ' : '하나의 사진이 여러 기록에 중복 연결됨: ') + linkedPhotoId };
+        }
+        if (cleanPhotos[linkedPhotoId].logId !== lid) {
+          return { ok: false, reason: (isEn() ? 'Photo-to-log reverse link mismatch: ' : '사진-기록 역방향 연결 불일치: ') + linkedPhotoId };
+        }
+        referencedPhotoIds.add(linkedPhotoId);
+      } else {
+        if (lg.photoId !== null && lg.photoId !== undefined && lg.photoId !== '') {
+          return { ok: false, reason: (isEn() ? 'Log has photoId while hasPhoto is false: ' : '사진 없음 상태인데 사진 ID가 남아 있음: ') + lid };
+        }
+      }
+
+      cleanLogs.push({
+        id: lid,
+        truckId: ltid,
+        truckNumber: lg.truckNumber.trim(),
+        tripNo: tripNo,
+        timestamp: lg.timestamp,
+        dateStr: lg.dateStr,
+        timeStr: lg.timeStr,
+        category: lg.category,
+        hasPhoto: lg.hasPhoto,
+        photoId: linkedPhotoId,
+        photoCleaned: lg.photoCleaned === true,
+        rolledOver: lg.rolledOver === true,
+        truckDeleted: truckDeleted,
+        note: typeof lg.note === 'string' ? lg.note.trim() : '',
+        savedOk: true
+      });
+    }
+
+    // 5. Reject orphaned photos not referenced by any log
+    if (referencedPhotoIds.size !== Object.keys(cleanPhotos).length) {
+      return { ok: false, reason: isEn() ? 'Orphaned photo found with no matching log.' : '기록과 연결되지 않은 고아 사진 데이터가 존재합니다.' };
+    }
+
+    return {
+      ok: true,
+      data: {
+        settings: cleanSettings,
+        trucks: cleanTrucks,
+        logs: cleanLogs,
+        photos: cleanPhotos
+      }
+    };
+  }
+
+  /* ================= CAMERA & IMAGE COMPRESSION + STAMP ================= */
+  function loadImageFromFile(file) {
+    return new Promise((resolve, reject) => {
+      if (window.URL && URL.createObjectURL) {
+        const objUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(objUrl); resolve(img); };
+        img.onerror = () => {
+          URL.revokeObjectURL(objUrl);
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('File read failed'));
+          reader.onload = ev => {
+            const img2 = new Image();
+            img2.onerror = () => reject(new Error('Image decode failed'));
+            img2.onload = () => resolve(img2);
+            img2.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        };
+        img.src = objUrl;
+      } else {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('File read failed'));
+        reader.onload = ev => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Image decode failed'));
+          img.onload = () => resolve(img);
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+  }
+
+  async function compressAndStampImage(file, stampInfo) {
+    const preset = QUALITY_MAP[state.settings.quality] || QUALITY_MAP.std;
+    const img = await loadImageFromFile(file);
+    let w = img.naturalWidth || img.width;
+    let h = img.naturalHeight || img.height;
+    if (w > preset.maxDim || h > preset.maxDim) {
+      if (w >= h) {
+        h = Math.round(h * (preset.maxDim / w));
+        w = preset.maxDim;
+      } else {
+        w = Math.round(w * (preset.maxDim / h));
+        h = preset.maxDim;
+      }
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, w, h);
+
+    if (state.settings.stamp && stampInfo) {
+      const barH = Math.max(36, Math.round(h * 0.085));
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+      ctx.fillRect(0, h - barH, w, barH);
+
+      const fontSize = Math.max(14, Math.round(barH * 0.48));
+      ctx.font = 'bold ' + fontSize + 'px -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif';
+      ctx.textBaseline = 'middle';
+
+      const catLabel = stampInfo.category === 'slip'
+        ? (isEn() ? 'SLIP' : '전표')
+        : (isEn() ? 'TRUCK' : '차량');
+      const tripLabel = stampInfo.tripNo ? (' #' + stampInfo.tripNo) : '';
+      const leftText = '[' + catLabel + '] ' + stampInfo.truckNumber + tripLabel;
+      const rightText = stampInfo.timeFull;
+
+      const padX = Math.max(10, Math.round(w * 0.02));
+      ctx.fillStyle = '#fbbf24';
+      ctx.textAlign = 'left';
+      ctx.fillText(leftText, padX, h - barH / 2);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'right';
+      ctx.fillText(rightText, w - padX, h - barH / 2);
+    }
+
+    const dataUrl = canvas.toDataURL('image/jpeg', preset.quality);
+    const approxBytes = Math.round((dataUrl.length - 'data:image/jpeg;base64,'.length) * 0.75);
+    return { dataUrl, width: w, height: h, sizeBytes: Math.max(0, approxBytes) };
+  }
+
+  /* ================= CORE ACTIONS ================= */
+  async function addTruck(number, carryover, note) {
+    const cleanNum = String(number || '').trim();
+    if (!cleanNum) {
+      showToast(isEn() ? 'Enter a truck number.' : '차량번호를 입력하세요.', true);
+      return null;
+    }
+    const existing = state.trucks.find(tr => tr.number.toLowerCase() === cleanNum.toLowerCase());
+    if (existing) {
+      showToast(isEn() ? 'Truck already exists.' : '이미 등록된 차량번호입니다.', true);
+      return existing;
+    }
+    const tr = {
+      id: genId('trk'),
+      number: cleanNum,
+      note: String(note || '').trim(),
+      carryover: Math.max(0, parseInt(carryover, 10) || 0),
+      today: 0,
+      lastTime: null,
+      createdAt: Date.now()
+    };
+    state.trucks.push(tr);
+    const ok = await persistRecord({ truck: tr });
+    if (!ok && (storageMode === 'idb' || storageMode === 'ls')) {
+      state.trucks.pop();
+      renderAll();
+      return null;
+    }
+    renderAll();
+    if (ok) showToast((isEn() ? 'Added truck: ' : '차량 등록 완료: ') + tr.number);
+    return tr;
+  }
+
+  async function ensureCurrentDateRollover(showNotice) {
+    const todayStr = formatDateParts(Date.now()).dateStr;
+    let refDate = state.settings.activeDate;
+    if (!refDate) {
+      const latestOpenLog = state.logs.find(l => !l.rolledOver && typeof l.dateStr === 'string');
+      refDate = latestOpenLog ? latestOpenLog.dateStr : todayStr;
+    }
+    if (refDate === todayStr) {
+      if (!state.settings.activeDate) state.settings.activeDate = todayStr;
+      return 'none';
+    }
+
+    const pendingTodaySum = state.trucks.reduce((s, x) => s + (x.today || 0), 0);
+    const openPastLogs = state.logs.filter(l => !l.rolledOver && l.dateStr && l.dateStr !== todayStr);
+    if (pendingTodaySum === 0 && openPastLogs.length === 0) {
+      state.settings.activeDate = todayStr;
+      return 'none';
+    }
+
+    const prevTruckSnap = state.trucks.map(tr => ({ tr, carryover: tr.carryover, today: tr.today }));
+    const prevLogSnap = openPastLogs.map(lg => ({ lg, rolledOver: lg.rolledOver }));
+    const prevActiveDate = state.settings.activeDate;
+
+    state.trucks.forEach(tr => {
+      tr.carryover = (tr.carryover || 0) + (tr.today || 0);
+      tr.today = 0;
+    });
+    openPastLogs.forEach(lg => { lg.rolledOver = true; });
+    state.settings.activeDate = todayStr;
+
+    // 사진까지 통째로 다시 쓰지 않고 바뀐 차량·기록만 저장 (자정 직후 첫 +1이 버벅이지 않게)
+    const ok = await persistRecord({ trucks: state.trucks, logs: openPastLogs });
+    if (ok || storageMode === 'memory') {
+      // 임시메모리 모드에서는 날짜만 넘기고 계속 기록 (저장 경고·다시 저장 바는 그대로 표시됨)
+      undoStack = [];
+      if (showNotice && ok) {
+        showAlert(
+          isEn() ? 'Previous Day Auto-Closed' : '전날 미마감 기록 자동 이월 완료',
+          isEn()
+            ? ('Date changed (' + refDate + ' -> ' + todayStr + '). ' + pendingTodaySum + ' unclosed trips were automatically rolled into cumulative totals so today starts at 0.')
+            : ('날짜가 바뀌어(' + refDate + ' → ' + todayStr + ') 전날 미마감 ' + pendingTodaySum + '탕을 마감 누계에 자동 반영했습니다. 오늘 탕수는 0부터 새로 시작합니다.'),
+          true
+        );
+      }
+      return 'rolled';
+    }
+
+    // Roll back in-memory state on ANY persistence failure so previous day's counts are never mixed with today
+    prevTruckSnap.forEach(s => { s.tr.carryover = s.carryover; s.tr.today = s.today; });
+    prevLogSnap.forEach(s => { s.lg.rolledOver = s.rolledOver; });
+    state.settings.activeDate = prevActiveDate;
+
+    showAlert(
+      isEn() ? 'DATE ROLLOVER SAVE FAILED — Logging Paused' : '날짜 자동 이월 저장 실패 — 새 기록 일시 중단',
+      isEn()
+        ? ('Date changed (' + refDate + ' -> ' + todayStr + '), but rolling over ' + pendingTodaySum + ' prior trips could not be saved to device storage. New trip logging is blocked to prevent mixing days. Free photo space in [Manage] or export a JSON/CSV backup first.')
+        : ('날짜가 바뀌어(' + refDate + ' → ' + todayStr + ') 전날 미마감 ' + pendingTodaySum + '탕을 이월하려 했으나 영구 저장에 실패했습니다. 날짜별 탕수가 섞이지 않도록 새 기록을 중단했습니다. [관리]에서 오래된 사진을 정리하거나 JSON/CSV 백업을 먼저 저장하세요.'),
+      false
+    );
+    showToast(isEn() ? 'Rollover save failed! Logging blocked.' : '이월 저장 실패! 날짜 혼선 방지로 기록 중단', true);
+    return 'failed';
+  }
+
+  async function recordTrip(truckId, opts) {
+    opts = opts || {};
+    if (tripActionBusy && opts.photoObj) {
+      // 사진은 압축까지 끝난 상태 → 앞 저장이 끝날 때까지 잠깐 기다렸다가 저장 (조용히 버려지지 않게)
+      const waitStart = Date.now();
+      while (tripActionBusy && Date.now() - waitStart < 8000) {
+        await new Promise(r => setTimeout(r, 120));
+      }
+    }
+    if (tripActionBusy) {
+      showToast(isEn() ? 'Still saving the previous record — tap again.' : '앞 기록 저장 중 — 잠시 후 다시 눌러 주세요', true);
+      return null;
+    }
+    tripActionBusy = true;
+    try {
+      opts = opts || {};
+      const rolloverStatus = await ensureCurrentDateRollover(true);
+      if (rolloverStatus === 'failed') {
+        renderAll();
+        return null;
+      }
+
+      let tr = null;
+      if (opts.customTruckNumber && !truckId) {
+        const cleanCustom = String(opts.customTruckNumber).trim();
+        tr = state.trucks.find(x => x.number.toLowerCase() === cleanCustom.toLowerCase());
+        if (!tr) tr = await addTruck(cleanCustom, 0, '');
+      } else if (truckId) {
+        tr = state.trucks.find(x => x.id === truckId);
+      } else if (opts.customTruckNumber) {
+        const cleanCustom = String(opts.customTruckNumber).trim();
+        tr = state.trucks.find(x => x.number.toLowerCase() === cleanCustom.toLowerCase());
+        if (!tr) tr = await addTruck(cleanCustom, 0, '');
+      }
+      if (!tr) return null;
+
+      const now = Date.now();
+      let increment = opts.increment !== false;
+
+      // Double-tap guard: confirm if same truck was incremented within 15 seconds
+      if (increment && !opts.skipDoubleTapCheck && tr.lastTime && (now - tr.lastTime) < DOUBLE_TAP_WINDOW_MS) {
+        const sec = Math.max(1, Math.round((now - tr.lastTime) / 1000));
+        const dblMsg = opts.photoObj
+          ? (isEn()
+              ? ('You just logged +1 for [' + tr.number + '] ' + sec + 's ago.\nAlso add +1 trip with this photo?\n(Tap Cancel to save the photo only without adding a trip.)')
+              : ('방금 ' + sec + '초 전에 [' + tr.number + '] 탕수를 기록했습니다.\n사진과 함께 +1 탕수도 추가할까요?\n([취소]를 누르면 탕수 증가 없이 사진만 저장합니다)'))
+          : (isEn()
+              ? ('You just logged +1 for [' + tr.number + '] ' + sec + 's ago.\nTap OK to confirm adding another trip.')
+              : ('방금 ' + sec + '초 전에 [' + tr.number + '] 탕수를 기록했습니다.\n실수로 두 번 누른 게 아니라면 [확인]을 눌러 +1 추가하세요.'));
+        if (!confirm(dblMsg)) {
+          if (opts.photoObj) increment = false;
+          else return null;
+        }
+      }
+
+      const fp = formatDateParts(now);
+      if (increment) {
+        tr.today = (tr.today || 0) + 1;
+        tr.lastTime = now;
+      }
+
+      const log = {
+        id: genId('log'),
+        truckId: tr.id,
+        truckNumber: tr.number,
+        tripNo: increment ? tr.today : 0,
+        timestamp: now,
+        dateStr: fp.dateStr,
+        timeStr: fp.timeStr,
+        category: opts.category || 'trip',
+        hasPhoto: Boolean(opts.photoObj),
+        photoId: opts.photoObj ? opts.photoObj.id : null,
+        photoCleaned: false,
+        rolledOver: false,
+        truckDeleted: false,
+        note: String(opts.note || '').trim(),
+        savedOk: true
+      };
+
+      if (opts.photoObj) {
+        opts.photoObj.logId = log.id;
+        state.photos[opts.photoObj.id] = opts.photoObj;
+      }
+      state.logs.unshift(log);
+
+      const ok = await persistRecord({ truck: tr, log: log, photo: opts.photoObj || null });
+      log.savedOk = ok;
+
+      undoStack.push({ type: 'log', logId: log.id, truckId: tr.id, incremented: increment, photoId: log.photoId });
+      if (undoStack.length > 20) undoStack.shift();
+
+      vibrateSafe(35);
+      renderAll(tr.id);
+      if (ok && (!opts.photoObj || log.hasPhoto)) {
+        const msg = increment
+          ? (tr.number + ' · ' + (isEn() ? ('Trip #' + tr.today) : (tr.today + '탕')) + ' (' + fp.timeStr + ')')
+          : (tr.number + ' · ' + (isEn() ? 'Photo Saved' : '사진 저장 완료'));
+        showToast(msg);
+      }
+      return log;
+    } finally {
+      tripActionBusy = false;
+    }
+  }
+
+  async function undoLast() {
+    if (!undoStack.length) {
+      showToast(isEn() ? 'Nothing to undo.' : '취소할 최근 기록이 없습니다.');
+      return;
+    }
+    // 이미 지운 기록을 가리키는 항목은 건너뛰고 실제 남아 있는 최근 기록을 찾음
+    let item = null;
+    let logIdx = -1;
+    while (undoStack.length) {
+      const cand = undoStack.pop();
+      const idx = state.logs.findIndex(l => l.id === cand.logId);
+      if (idx !== -1) { item = cand; logIdx = idx; break; }
+    }
+    if (!item) {
+      showToast(isEn() ? 'Nothing to undo.' : '취소할 최근 기록이 없습니다.');
+      return;
+    }
+    const lg = state.logs[logIdx];
+    // 헤더 버튼 오터치로 탕수·사진이 바로 지워지지 않도록 확인
+    const what = lg.tripNo
+      ? (isEn() ? ('Trip #' + lg.tripNo) : (lg.tripNo + '탕'))
+      : (isEn() ? 'Photo record' : '사진 기록');
+    const undoMsg = isEn()
+      ? ('Undo this record?\n' + lg.truckNumber + ' · ' + what + ' (' + lg.timeStr + ')' + (lg.hasPhoto ? '\n* The attached photo will also be deleted.' : ''))
+      : ('방금 기록을 취소할까요?\n' + lg.truckNumber + ' · ' + what + ' (' + lg.timeStr + ')' + (lg.hasPhoto ? '\n※ 함께 찍은 사진도 지워집니다' : ''));
+    if (!confirm(undoMsg)) {
+      undoStack.push(item);
+      return;
+    }
+    const tr = state.trucks.find(x => x.id === item.truckId);
+    const prevToday = tr ? tr.today : 0;
+    const prevLastTime = tr ? tr.lastTime : null;
+    const savedPhoto = (lg.photoId && state.photos[lg.photoId]) ? state.photos[lg.photoId] : null;
+
+    state.logs.splice(logIdx, 1);
+    if (tr && item.incremented && !lg.rolledOver) {
+      tr.today = Math.max(0, (tr.today || 0) - 1);
+      const prevLog = state.logs.find(l => l.truckId === tr.id && l.tripNo > 0 && !l.rolledOver);
+      tr.lastTime = prevLog ? prevLog.timestamp : null;
+    }
+    if (savedPhoto) delete state.photos[lg.photoId];
+
+    const ok = await persistRecord({
+      truck: tr || null,
+      deleteLogId: item.logId,
+      deletePhotoId: lg.photoId || null
+    });
+    if (!ok && (storageMode === 'idb' || storageMode === 'ls')) {
+      // Roll back in-memory state if persistent storage write failed
+      state.logs.splice(logIdx, 0, lg);
+      if (tr) { tr.today = prevToday; tr.lastTime = prevLastTime; }
+      if (savedPhoto) state.photos[lg.photoId] = savedPhoto;
+      undoStack.push(item);
+    }
+    renderAll();
+    if (ok) showToast(isEn() ? 'Undid last record.' : '방금 기록을 취소했습니다.');
+  }
+
+  async function deleteLogEntry(logId) {
+    const idx = state.logs.findIndex(l => l.id === logId);
+    if (idx === -1) return;
+    const lg = state.logs[idx];
+    const extraNote = (lg.tripNo > 0)
+      ? (lg.rolledOver
+          ? (isEn() ? '\n(Closed trip: cumulative total will also decrease by 1.)' : '\n(마감된 운행 기록이므로 마감 누계에서도 1탕이 차감됩니다)')
+          : (isEn() ? '\n(Today\'s trip count will decrease by 1.)' : '\n(오늘 탕수에서도 1탕이 차감됩니다)'))
+      : '';
+    const msg = isEn()
+      ? ('Delete log for ' + lg.truckNumber + ' (' + lg.timeStr + ')?' + extraNote)
+      : (lg.truckNumber + ' (' + lg.timeStr + ') 기록을 삭제할까요?' + extraNote);
+    if (!confirm(msg)) return;
+
+    const tr = state.trucks.find(x => x.id === lg.truckId);
+    const prevToday = tr ? tr.today : 0;
+    const prevCarryover = tr ? tr.carryover : 0;
+    const prevLastTime = tr ? tr.lastTime : null;
+    const savedPhoto = (lg.photoId && state.photos[lg.photoId]) ? state.photos[lg.photoId] : null;
+
+    state.logs.splice(idx, 1);
+    if (tr && lg.tripNo > 0) {
+      if (lg.rolledOver) {
+        tr.carryover = Math.max(0, (tr.carryover || 0) - 1);
+      } else {
+        tr.today = Math.max(0, (tr.today || 0) - 1);
+      }
+      const prevOpen = state.logs.find(l => l.truckId === tr.id && l.tripNo > 0 && !l.rolledOver);
+      const prevAny = state.logs.find(l => l.truckId === tr.id && l.tripNo > 0);
+      tr.lastTime = prevOpen ? prevOpen.timestamp : (prevAny ? prevAny.timestamp : null);
+    }
+    if (savedPhoto) delete state.photos[lg.photoId];
+
+    const ok = await persistRecord({
+      truck: tr || null,
+      deleteLogId: lg.id,
+      deletePhotoId: lg.photoId || null
+    });
+    if (!ok && (storageMode === 'idb' || storageMode === 'ls')) {
+      state.logs.splice(idx, 0, lg);
+      if (tr) {
+        tr.today = prevToday;
+        tr.carryover = prevCarryover;
+        tr.lastTime = prevLastTime;
+      }
+      if (savedPhoto) state.photos[lg.photoId] = savedPhoto;
+    }
+    renderAll();
+    if (ok) showToast(isEn() ? 'Record deleted.' : '기록을 삭제했습니다.');
+  }
+
+  async function deletePhotoKeepLog(photoId) {
+    const savedPhoto = state.photos[photoId];
+    if (!savedPhoto) return;
+    const msg = isEn()
+      ? 'Delete this photo only? The trip count and timestamp record will remain intact.'
+      : '이 사진만 삭제할까요? (탕수·시각 기록 숫자는 그대로 유지됩니다)';
+    if (!confirm(msg)) return;
+
+    const lg = state.logs.find(l => l.photoId === photoId);
+    const prevHasPhoto = lg ? lg.hasPhoto : false;
+    const prevPhotoId = lg ? lg.photoId : null;
+    const prevCleaned = lg ? lg.photoCleaned : false;
+
+    delete state.photos[photoId];
+    if (lg) {
+      lg.hasPhoto = false;
+      lg.photoId = null;
+      lg.photoCleaned = true;
+    }
+    const ok = await persistRecord({ log: lg || null, deletePhotoId: photoId });
+    if (!ok && (storageMode === 'idb' || storageMode === 'ls')) {
+      state.photos[photoId] = savedPhoto;
+      if (lg) { lg.hasPhoto = prevHasPhoto; lg.photoId = prevPhotoId; lg.photoCleaned = prevCleaned; }
+    }
+    if (ok) closeModal('modalViewer');
+    renderAll();
+    if (ok) showToast(isEn() ? 'Photo deleted (count preserved).' : '사진만 삭제 완료 (기록 숫자 유지)');
+  }
+
+  async function cleanPhotosOlderThanDays(days) {
+    const cutoff = days === 0 ? Infinity : (Date.now() - days * 86400000);
+    const ids = Object.keys(state.photos).filter(id => (state.photos[id].timestamp || 0) <= cutoff);
+    if (!ids.length) {
+      showToast(isEn() ? 'No matching photos to clean.' : '정리할 대상 사진이 없습니다.');
+      return;
+    }
+    const label = days === 0
+      ? (isEn() ? 'ALL ' + ids.length + ' photos' : '전체 사진 ' + ids.length + '장')
+      : (isEn() ? ids.length + ' photos older than ' + days + ' days' : days + '일 지난 사진 ' + ids.length + '장');
+    const confirmMsg = isEn()
+      ? ('Delete ' + label + '? Trip counts & timestamps are NOT deleted.')
+      : (label + '을 비워 용량을 확보할까요?\n(탕수·시각 숫자 기록은 그대로 보존됩니다)');
+    if (!confirm(confirmMsg)) return;
+
+    const backupPhotos = {};
+    const touchedLogs = [];
+    ids.forEach(pid => {
+      backupPhotos[pid] = state.photos[pid];
+      delete state.photos[pid];
+      const lg = state.logs.find(l => l.photoId === pid);
+      if (lg) {
+        touchedLogs.push({ lg, hasPhoto: lg.hasPhoto, photoId: lg.photoId, photoCleaned: lg.photoCleaned });
+        lg.hasPhoto = false;
+        lg.photoId = null;
+        lg.photoCleaned = true;
+      }
+    });
+    // 남은 사진 전체를 다시 쓰지 않고 지울 사진만 삭제 (저장공간이 꽉 찼을 때도 정리가 되도록)
+    const ok = await persistRecord({ logs: touchedLogs.map(x => x.lg), deletePhotoIds: ids });
+    if (!ok && (storageMode === 'idb' || storageMode === 'ls')) {
+      Object.keys(backupPhotos).forEach(pid => { state.photos[pid] = backupPhotos[pid]; });
+      touchedLogs.forEach(item => {
+        item.lg.hasPhoto = item.hasPhoto;
+        item.lg.photoId = item.photoId;
+        item.lg.photoCleaned = item.photoCleaned;
+      });
+    }
+    renderAll();
+    if (ok) showToast((isEn() ? 'Deleted photos: ' : '사진 정리 완료: ') + ids.length);
+  }
+
+  async function closeDayRollover() {
+    const todayTotal = state.trucks.reduce((s, x) => s + (x.today || 0), 0);
+    if (todayTotal === 0) {
+      showToast(isEn() ? 'Today\'s trip count is 0.' : '오늘 기록된 탕수가 0입니다.');
+      return;
+    }
+    const msg = isEn()
+      ? ('Roll ' + todayTotal + ' trips into cumulative totals and reset today\'s counters to 0?\n(Tip: Export CSV first!)')
+      : ('오늘 총 ' + todayTotal + '탕을 각 차량의 누계에 합산하고 오늘 탕수를 0으로 초기화할까요?\n(마감 전 [CSV 저장]을 권장합니다)');
+    if (!confirm(msg)) return;
+
+    const prevTruckSnap = state.trucks.map(tr => ({ tr, carryover: tr.carryover, today: tr.today }));
+    const prevLogSnap = state.logs.map(lg => ({ lg, rolledOver: lg.rolledOver }));
+    const prevActiveDate = state.settings.activeDate;
+    const changedLogs = state.logs.filter(lg => !lg.rolledOver);
+
+    state.trucks.forEach(tr => {
+      tr.carryover = (tr.carryover || 0) + (tr.today || 0);
+      tr.today = 0;
+    });
+    state.logs.forEach(lg => { lg.rolledOver = true; });
+    state.settings.activeDate = formatDateParts(Date.now()).dateStr;
+
+    // 사진은 건드리지 않고 차량·바뀐 기록만 저장
+    const ok = await persistRecord({ trucks: state.trucks, logs: changedLogs });
+    if (ok) {
+      undoStack = [];
+    } else if (storageMode === 'idb' || storageMode === 'ls') {
+      prevTruckSnap.forEach(s => { s.tr.carryover = s.carryover; s.tr.today = s.today; });
+      prevLogSnap.forEach(s => { s.lg.rolledOver = s.rolledOver; });
+      state.settings.activeDate = prevActiveDate;
+    }
+    renderAll();
+    if (ok) showToast(isEn() ? 'Day closed & cumulative totals updated!' : '일일 마감 및 누계 합산 완료!');
+  }
+
+  /* ================= EXPORT / BACKUP ================= */
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 300);
+  }
+
+  function csvCell(v) {
+    let s = String(v === undefined || v === null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    s = s.replace(/"/g, '""');
+    return /[",\r\n]/.test(s) ? ('"' + s + '"') : s;
+  }
+
+  function exportCsv() {
+    const nowFp = formatDateParts(Date.now());
+    const en = isEn();
+    const lines = [];
+
+    lines.push(en
+      ? ['[Truck Summary]', 'Truck #', 'Prior Total', 'Today\'s Trips', 'Cumulative Total', 'Note'].join(',')
+      : ['[차량별 요약]', '차량번호', '이전누계', '오늘탕수', '합계누계', '메모'].join(',')
+    );
+
+    let sumCarry = 0, sumToday = 0;
+    state.trucks.forEach(tr => {
+      const c = tr.carryover || 0;
+      const td = tr.today || 0;
+      sumCarry += c; sumToday += td;
+      lines.push(['', csvCell(tr.number), c, td, c + td, csvCell(tr.note)].join(','));
+    });
+
+    lines.push([
+      en ? 'TOTAL' : '합계',
+      state.trucks.length + (en ? ' trucks' : '대'),
+      sumCarry, sumToday, sumCarry + sumToday, ''
+    ].join(','));
+    lines.push('');
+
+    lines.push(en
+      ? ['[Detailed Logs]', 'Date', 'Time', 'Truck #', 'Type', 'Trip #', 'Photo', 'Status', 'Note'].join(',')
+      : ['[상세 기록]', '날짜', '시각', '차량번호', '구분', '탕수', '사진연동', '마감상태', '메모'].join(',')
+    );
+
+    state.logs.slice().reverse().forEach((lg, idx) => {
+      const cat = en
+        ? (lg.category === 'slip' ? 'Delivery Slip' : (lg.category === 'vehicle' ? 'Vehicle Photo' : 'Trip'))
+        : (lg.category === 'slip' ? '운반전표' : (lg.category === 'vehicle' ? '차량촬영' : '탕수기록'));
+      const photoTxt = en
+        ? (lg.hasPhoto ? 'Attached' : (lg.photoCleaned ? 'Deleted' : '-'))
+        : (lg.hasPhoto ? '사진있음' : (lg.photoCleaned ? '사진정리됨' : '-'));
+      const statusTxt = en
+        ? (lg.rolledOver ? 'Closed' : 'Open')
+        : (lg.rolledOver ? '마감완료' : '진행중');
+      lines.push([idx + 1, lg.dateStr, lg.timeStr, csvCell(lg.truckNumber), cat, lg.tripNo || 0, photoTxt, statusTxt, csvCell(lg.note)].join(','));
+    });
+
+    const csv = '\uFEFF' + lines.join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    downloadBlob(blob, 'manbo_log_' + nowFp.dateStr + '.csv');
+    showToast(en ? 'CSV file exported!' : 'CSV 파일 저장 완료! (엑셀 호환)');
+  }
+
+  function backupJson() {
+    const nowFp = formatDateParts(Date.now());
+    const photoCnt = Object.keys(state.photos).length;
+    const payload = {
+      format: 'ManboLogFreeBackup',
+      author: 'Mudol OS',
+      license: 'Free for Personal & Field Work Use / No Unauthorized Redistribution or Commercial Use',
+      version: '7.4.3',
+      exportedAt: nowFp.full,
+      state: state
+    };
+    const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+    downloadBlob(blob, 'manbo_backup_' + nowFp.dateStr + '.json');
+    showToast(isEn()
+      ? ('JSON backup saved! (' + state.trucks.length + ' trucks, ' + state.logs.length + ' logs, ' + photoCnt + ' photos)')
+      : ('전체 백업 완료! (차량 ' + state.trucks.length + ' · 기록 ' + state.logs.length + ' · 사진 ' + photoCnt + '장)')
+    );
+  }
+
+  function readFileAsText(file) {
+    if (file.text) return file.text();
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = () => reject(new Error('File read error'));
+      r.readAsText(file, 'UTF-8');
+    });
+  }
+
+  async function restoreJsonFile(file) {
+    try {
+      const txt = await readFileAsText(file);
+      const parsed = JSON.parse(txt);
+      const check = validateBackupPayload(parsed);
+      if (!check.ok) {
+        showAlert(
+          isEn() ? 'BACKUP REJECTED — Integrity Check Failed' : '백업 복원 차단 — 데이터 무결성 오류',
+          check.reason,
+          false
+        );
+        showToast((isEn() ? 'Invalid backup: ' : '복원 차단: ') + check.reason, true);
+        return;
+      }
+
+      const d = check.data;
+      const pCount = Object.keys(d.photos).length;
+      const msg = isEn()
+        ? ('Restore ' + d.trucks.length + ' trucks, ' + d.logs.length + ' logs, and ' + pCount + ' photos? Current data will be replaced.')
+        : ('차량 ' + d.trucks.length + '대, 기록 ' + d.logs.length + '건, 사진 ' + pCount + '장을 복원할까요?\n(현재 데이터가 백업본으로 교체됩니다)');
+      if (!confirm(msg)) return;
+
+      const prevState = {
+        settings: Object.assign({}, state.settings),
+        trucks: state.trucks,
+        logs: state.logs,
+        photos: state.photos
+      };
+
+      state.settings = d.settings;
+      state.trucks = d.trucks;
+      state.logs = d.logs;
+      state.photos = d.photos;
+      undoStack = [];
+
+      const ok = await persistFullState();
+      if (!ok && (storageMode === 'idb' || storageMode === 'ls')) {
+        state.settings = prevState.settings;
+        state.trucks = prevState.trucks;
+        state.logs = prevState.logs;
+        state.photos = prevState.photos;
+      }
+      applyI18n();
+      renderAll();
+      runDiagnostics();
+      if (ok) showToast(isEn() ? 'Backup restored (verified)!' : '백업 복원 완료 (무결성 검증 통과)!');
+    } catch (err) {
+      showToast((isEn() ? 'Restore failed: ' : '복원 실패: ') + err.message, true);
+    }
+  }
+
+  /* ================= CAMERA MODAL WORKFLOW ================= */
+  function openCameraModal(preselectedTruckId) {
+    const sel = document.getElementById('camTruckSelect');
+    sel.innerHTML = '';
+    const optManual = document.createElement('option');
+    optManual.value = '';
+    optManual.textContent = t('directInputOpt');
+    sel.appendChild(optManual);
+
+    state.trucks.forEach(tr => {
+      const o = document.createElement('option');
+      o.value = tr.id;
+      o.textContent = tr.number + (tr.note ? (' (' + tr.note + ')') : '') + ' — ' + tr.today;
+      sel.appendChild(o);
+    });
+
+    // Only preselect a truck when opened from that specific truck's button; top quick button stays unselected to avoid accidental top-truck +1
+    sel.value = preselectedTruckId || '';
+    document.getElementById('camTruckCustom').value = '';
+    document.getElementById('camNote').value = '';
+    document.querySelectorAll('#modalCam .seg-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('segVehicle').classList.add('active');
+    document.getElementById('chkCamTrip').checked = true;
+    openModal('modalCam');
+  }
+
+  function preparePendingCamera() {
+    const rawTruckId = document.getElementById('camTruckSelect').value;
+    const customNum = document.getElementById('camTruckCustom').value.trim();
+    if (!rawTruckId && !customNum) {
+      showToast(isEn() ? 'Select or enter a truck number first.' : '차량번호를 선택하거나 직접 입력해 주세요.', true);
+      return false;
+    }
+    // Custom typed number ALWAYS takes priority over dropdown selection
+    let resolvedTruckId = rawTruckId;
+    let resolvedNumber = '';
+    if (customNum) {
+      const matched = state.trucks.find(x => x.number.toLowerCase() === customNum.toLowerCase());
+      resolvedTruckId = matched ? matched.id : '';
+      resolvedNumber = matched ? matched.number : customNum;
+    } else {
+      const tr = state.trucks.find(x => x.id === rawTruckId);
+      resolvedNumber = tr ? tr.number : '';
+    }
+    const activeSeg = document.querySelector('#modalCam .seg-btn.active');
+    pendingCamContext = {
+      truckId: resolvedTruckId,
+      truckNumber: resolvedNumber,
+      category: activeSeg ? activeSeg.dataset.cat : 'vehicle',
+      alsoTrip: document.getElementById('chkCamTrip').checked,
+      note: document.getElementById('camNote').value.trim()
+    };
+    return true;
+  }
+
+  async function handleCapturedFile(file) {
+    if (!file) return;
+    closeModal('modalCam');
+    showToast(isEn() ? 'Compressing & saving photo...' : '사진 압축 및 저장 중...');
+
+    try {
+      const rolloverStatus = await ensureCurrentDateRollover(true);
+      if (rolloverStatus === 'failed') {
+        renderAll();
+        return;
+      }
+      let tr = pendingCamContext.truckId
+        ? state.trucks.find(x => x.id === pendingCamContext.truckId)
+        : null;
+      if (!tr && pendingCamContext.truckNumber) {
+        tr = state.trucks.find(x => x.number.toLowerCase() === pendingCamContext.truckNumber.toLowerCase());
+      }
+      let shouldIncrement = pendingCamContext.alsoTrip;
+      if (shouldIncrement && tr && tr.lastTime && (Date.now() - tr.lastTime) < DOUBLE_TAP_WINDOW_MS) {
+        const sec = Math.max(1, Math.round((Date.now() - tr.lastTime) / 1000));
+        const dblMsg = isEn()
+          ? ('You just logged +1 for [' + tr.number + '] ' + sec + 's ago.\nAlso add +1 trip with this photo?\n(Tap Cancel to save the photo only without adding a trip.)')
+          : ('방금 ' + sec + '초 전에 [' + tr.number + '] 탕수를 기록했습니다.\n사진과 함께 +1 탕수도 추가할까요?\n([취소]를 누르면 탕수 증가 없이 사진만 저장합니다)');
+        if (!confirm(dblMsg)) shouldIncrement = false;
+      }
+      const nextTripNo = shouldIncrement ? ((tr ? (tr.today || 0) : 0) + 1) : 0;
+      const nowFp = formatDateParts(Date.now());
+
+      const imgResult = await compressAndStampImage(file, {
+        truckNumber: pendingCamContext.truckNumber || (tr ? tr.number : 'UNKNOWN'),
+        tripNo: nextTripNo,
+        category: pendingCamContext.category,
+        timeFull: nowFp.full
+      });
+
+      const photoObj = {
+        id: genId('pho'),
+        logId: null,
+        truckNumber: pendingCamContext.truckNumber || (tr ? tr.number : ''),
+        category: pendingCamContext.category,
+        timestamp: Date.now(),
+        sizeBytes: imgResult.sizeBytes,
+        width: imgResult.width,
+        height: imgResult.height,
+        dataUrl: imgResult.dataUrl
+      };
+
+      await recordTrip(pendingCamContext.truckId, {
+        customTruckNumber: pendingCamContext.truckNumber,
+        increment: shouldIncrement,
+        skipDoubleTapCheck: true,
+        category: pendingCamContext.category,
+        note: pendingCamContext.note,
+        photoObj: photoObj
+      });
+    } catch (err) {
+      showToast((isEn() ? 'Photo error: ' : '사진 처리 오류: ') + err.message, true);
+    }
+  }
+
+  /* ================= VIEWER & TRUCK EDIT MODALS ================= */
+  function openPhotoViewer(photoId) {
+    const p = state.photos[photoId];
+    if (!p || !isSafeImageDataUrl(p.dataUrl)) {
+      showToast(isEn() ? 'Blocked invalid photo data.' : '유효하지 않은 사진 데이터입니다.', true);
+      return;
+    }
+    currentViewerPhotoId = photoId;
+    const lg = state.logs.find(l => l.photoId === photoId);
+    const fp = formatDateParts(p.timestamp);
+    const catTxt = p.category === 'slip' ? t('slipTag') : t('vehicleTag');
+    const kb = (Number(p.sizeBytes || 0) / 1024).toFixed(1);
+    const w = Math.max(0, Math.round(Number(p.width || 0)));
+    const h = Math.max(0, Math.round(Number(p.height || 0)));
+
+    document.getElementById('viewerTitle').textContent = p.truckNumber + ' · ' + catTxt;
+    document.getElementById('viewerImg').src = p.dataUrl;
+    document.getElementById('viewerMeta').innerHTML =
+      '<strong>' + escapeHtml(p.truckNumber) + '</strong>' +
+      (lg && lg.tripNo ? (' · #' + escapeHtml(lg.tripNo)) : '') +
+      ' · ' + escapeHtml(catTxt) + '<br>' +
+      escapeHtml(fp.full) + ' · ' + escapeHtml(w) + '×' + escapeHtml(h) + ' (' + escapeHtml(kb) + ' KB)' +
+      (lg && lg.note ? ('<br>' + escapeHtml(lg.note)) : '');
+    openModal('modalViewer');
+  }
+
+  function openEditTruckModal(truckId) {
+    const tr = state.trucks.find(x => x.id === truckId);
+    if (!tr) return;
+    document.getElementById('editTruckId').value = tr.id;
+    document.getElementById('editTruckNum').value = tr.number;
+    document.getElementById('editTruckToday').value = tr.today || 0;
+    document.getElementById('editTruckCarry').value = tr.carryover || 0;
+    document.getElementById('editTruckNote').value = tr.note || '';
+    openModal('modalEditTruck');
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  /* ================= RENDERERS ================= */
+  function updateStatusChips() {
+    const cStore = document.getElementById('chipStorage');
+    if (storageMode === 'idb') {
+      cStore.className = 'status-chip ok';
+      cStore.textContent = t('chipIdbOk');
+    } else if (storageMode === 'ls') {
+      cStore.className = 'status-chip warn';
+      cStore.textContent = t('chipLsWarn');
+    } else {
+      cStore.className = 'status-chip err';
+      cStore.textContent = t('chipMemErr');
+    }
+    const cNet = document.getElementById('chipNet');
+    if (navigator.onLine === false) {
+      cNet.className = 'status-chip ok';
+      cNet.textContent = t('chipOffline');
+    } else {
+      cNet.className = 'status-chip';
+      cNet.textContent = t('chipOnline');
+    }
+    document.getElementById('chipZero').textContent = t('chipZero');
+  }
+
+  function renderSummary() {
+    const totalToday = state.trucks.reduce((s, x) => s + (x.today || 0), 0);
+    const totalCum = state.trucks.reduce((s, x) => s + (x.carryover || 0) + (x.today || 0), 0);
+    const photoCount = Object.keys(state.photos).length;
+
+    document.getElementById('statTrucks').textContent = state.trucks.length;
+    document.getElementById('statToday').textContent = totalToday;
+    document.getElementById('statTotal').textContent = totalCum;
+    document.getElementById('statPhotos').textContent = photoCount;
+  }
+
+  function renderTrucks(highlightId) {
+    const q = document.getElementById('inSearchTruck').value.trim().toLowerCase();
+    const list = document.getElementById('truckList');
+    const filtered = state.trucks.filter(tr => !q || tr.number.toLowerCase().includes(q) || (tr.note || '').toLowerCase().includes(q));
+
+    if (!filtered.length) {
+      list.innerHTML = '<div class="empty">' + escapeHtml(t('noTrucks')) + '</div>';
+      return;
+    }
+
+    list.innerHTML = filtered.map(tr => {
+      const safeTid = escapeHtml(tr.id);
+      const cum = Number(tr.carryover || 0) + Number(tr.today || 0);
+      const todayNum = Number(tr.today || 0);
+      const lastTxt = tr.lastTime ? formatDateParts(tr.lastTime).timeStr : '-';
+      const photoCnt = state.logs.filter(l => l.truckId === tr.id && l.hasPhoto).length;
+      const cls = tr.id === highlightId ? 'truck-card just-logged' : 'truck-card';
+      return (
+        '<div class="' + cls + '" data-tid="' + safeTid + '">' +
+          '<div class="truck-top">' +
+            '<div>' +
+              '<div class="truck-num">' + escapeHtml(tr.number) + '</div>' +
+              '<div class="truck-meta">' +
+                (tr.note ? (escapeHtml(tr.note) + ' · ') : '') +
+                (isEn() ? 'Last: ' : '최근: ') + escapeHtml(lastTxt) +
+                (photoCnt ? (' · 📷' + escapeHtml(photoCnt)) : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="truck-counts">' +
+              '<div class="count-today">' + escapeHtml(todayNum) + (isEn() ? '' : '탕') + '</div>' +
+              '<div class="count-total">' + (isEn() ? 'Total ' : '누계 ') + escapeHtml(cum) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="truck-actions">' +
+            '<button type="button" class="btn btn-trip" data-act="trip" data-tid="' + safeTid + '">' + escapeHtml(t('tripBtn')) + '</button>' +
+            '<button type="button" class="btn btn-cam" data-act="cam" data-tid="' + safeTid + '">' + escapeHtml(t('camBtn')) + '</button>' +
+            '<button type="button" class="btn btn-more" data-act="edit" data-tid="' + safeTid + '">⋯</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function renderLogs() {
+    const q = document.getElementById('inLogSearch').value.trim().toLowerCase();
+    const flt = document.getElementById('selLogFilter').value;
+    const filtered = state.logs.filter(lg => {
+      if (q && !lg.truckNumber.toLowerCase().includes(q) && !(lg.note || '').toLowerCase().includes(q)) return false;
+      if (flt === 'photo' && !lg.hasPhoto) return false;
+      if (flt === 'vehicle' && lg.category !== 'vehicle') return false;
+      if (flt === 'slip' && lg.category !== 'slip') return false;
+      return true;
+    });
+
+    document.getElementById('logCountBadge').textContent = filtered.length + (isEn() ? ' logs' : '건');
+    const el = document.getElementById('logList');
+    if (!filtered.length) {
+      el.innerHTML = '<div class="empty">' + escapeHtml(t('noLogs')) + '</div>';
+      return;
+    }
+
+    el.innerHTML = filtered.slice(0, 300).map(lg => {
+      const p = lg.photoId ? state.photos[lg.photoId] : null;
+      const safePhotoOk = p && isSafeImageDataUrl(p.dataUrl);
+      const safeLogId = escapeHtml(lg.id);
+      const safeTripNo = lg.tripNo ? (' #' + escapeHtml(lg.tripNo)) : '';
+      const thumbHtml = safePhotoOk
+        ? ('<img class="log-thumb" src="' + escapeHtml(p.dataUrl) + '" data-view-photo="' + escapeHtml(p.id) + '" alt="thumb">')
+        : ('<div class="log-no-thumb">' + escapeHtml(lg.photoCleaned ? t('cleanedTag') : (lg.tripNo ? ('#' + lg.tripNo) : 'LOG')) + '</div>');
+
+      let catBadge = '<span class="badge badge-trip">' + escapeHtml(t('tripTag')) + safeTripNo + '</span>';
+      if (lg.category === 'vehicle') catBadge = '<span class="badge badge-vehicle">' + escapeHtml(t('vehicleTag')) + safeTripNo + '</span>';
+      if (lg.category === 'slip') catBadge = '<span class="badge badge-slip">' + escapeHtml(t('slipTag')) + safeTripNo + '</span>';
+
+      return (
+        '<div class="log-item' + (lg.savedOk === false ? ' unsaved' : '') + '">' +
+          thumbHtml +
+          '<div class="log-body">' +
+            '<div class="log-head">' +
+              '<span class="log-truck">' + escapeHtml(lg.truckNumber) + '</span>' +
+              catBadge +
+              (lg.savedOk === false ? ('<span class="badge badge-unsaved">' + escapeHtml(t('unsavedTag')) + '</span>') : '') +
+              (lg.rolledOver ? ('<span class="badge badge-closed">' + escapeHtml(t('closedTag')) + '</span>') : '') +
+              (lg.photoCleaned ? ('<span class="badge badge-cleaned">' + escapeHtml(t('cleanedTag')) + '</span>') : '') +
+            '</div>' +
+            '<div class="log-time">' + escapeHtml(lg.dateStr) + ' ' + escapeHtml(lg.timeStr) + (lg.note ? (' · ' + escapeHtml(lg.note)) : '') + '</div>' +
+          '</div>' +
+          '<div class="log-actions">' +
+            (lg.savedOk === false ? ('<button type="button" class="log-retry" data-retry-save="1">' + escapeHtml(t('retrySaveBtn')) + '</button>') : '') +
+            '<button type="button" class="log-del" data-del-log="' + safeLogId + '">✕</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function renderGallery() {
+    const q = document.getElementById('inPhotoSearch').value.trim().toLowerCase();
+    const cat = document.getElementById('selPhotoCat').value;
+    const allPhotos = Object.values(state.photos).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    const totalBytes = allPhotos.reduce((s, p) => s + (p.sizeBytes || 0), 0);
+    document.getElementById('gallerySizeInfo').textContent =
+      allPhotos.length + (isEn() ? ' photos · ' : '장 · ') + (totalBytes / 1048576).toFixed(2) + ' MB';
+
+    const filtered = allPhotos.filter(p => {
+      if (!isSafeImageDataUrl(p.dataUrl)) return false;
+      if (q && !(p.truckNumber || '').toLowerCase().includes(q)) return false;
+      if (cat !== 'all' && p.category !== cat) return false;
+      return true;
+    });
+
+    const grid = document.getElementById('photoGrid');
+    if (!filtered.length) {
+      grid.innerHTML = '<div class="empty" style="grid-column:1/-1;">' + escapeHtml(t('noPhotos')) + '</div>';
+      return;
+    }
+
+    grid.innerHTML = filtered.map(p => {
+      const fp = formatDateParts(p.timestamp);
+      const isSlip = p.category === 'slip';
+      const tagBg = isSlip ? '#b45309' : '#1d4ed8';
+      const tagTxt = isSlip ? t('slipTag') : t('vehicleTag');
+      return (
+        '<div class="photo-tile" data-view-photo="' + escapeHtml(p.id) + '">' +
+          '<img src="' + escapeHtml(p.dataUrl) + '" loading="lazy" alt="photo">' +
+          '<span class="photo-tile-tag" style="background:' + tagBg + '; color:#fff;">' + escapeHtml(tagTxt) + '</span>' +
+          '<div class="photo-tile-cap">' + escapeHtml(p.truckNumber) + ' · ' + escapeHtml(fp.timeStr.slice(0, 5)) + '</div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function renderStorageStats() {
+    const allPhotos = Object.values(state.photos);
+    const totalBytes = allPhotos.reduce((s, p) => s + (p.sizeBytes || 0), 0);
+    const mb = totalBytes / 1048576;
+    document.getElementById('mgmtPhotoCount').textContent = allPhotos.length + (isEn() ? '' : '장');
+    document.getElementById('mgmtPhotoMB').textContent = mb.toFixed(2) + ' MB';
+
+    const softLimitMB = storageMode === 'ls' ? 4 : 200;
+    const pct = Math.min(100, (mb / softLimitMB) * 100);
+    document.getElementById('mgmtMeter').style.width = pct.toFixed(1) + '%';
+
+    document.getElementById('selQuality').value = state.settings.quality || 'std';
+    document.getElementById('chkStamp').checked = state.settings.stamp !== false;
+
+    if (navigator.storage && navigator.storage.estimate) {
+      navigator.storage.estimate().then(est => {
+        const u = ((est.usage || 0) / 1048576).toFixed(1);
+        const q = ((est.quota || 0) / 1048576).toFixed(0);
+        document.getElementById('mgmtQuotaText').textContent =
+          (isEn() ? 'Browser Storage Estimate: ' : '브라우저 추정 사용량: ') + u + ' MB / ' + q + ' MB';
+      }).catch(() => {});
+    } else {
+      document.getElementById('mgmtQuotaText').textContent =
+        isEn() ? ('Mode: ' + storageMode.toUpperCase()) : ('저장 모드: ' + storageMode.toUpperCase());
+    }
+  }
+
+  async function runDiagnostics() {
+    // 1. On-device storage (actually runs write+readback health check without touching settings)
+    const dStore = document.getElementById('dStore');
+    if (storageMode === 'idb') {
+      try {
+        await idbHealthCheck();
+        dStore.textContent = isEn() ? 'VERIFIED ✓ (IndexedDB)' : '실측 정상 ✓ (IndexedDB)';
+        dStore.style.color = '#4ade80';
+      } catch (e) {
+        dStore.textContent = isEn() ? 'FAILED ✕' : '실패 ✕';
+        dStore.style.color = '#f87171';
+      }
+    } else if (storageMode === 'ls') {
+      try {
+        localStorage.setItem('__manbo_diag__', '1');
+        localStorage.removeItem('__manbo_diag__');
+        dStore.textContent = isEn() ? 'FALLBACK ⚠ (localStorage)' : '보조모드 ⚠ (localStorage)';
+        dStore.style.color = '#fbbf24';
+      } catch (e) {
+        dStore.textContent = isEn() ? 'BLOCKED ✕' : '차단됨 ✕';
+        dStore.style.color = '#f87171';
+      }
+    } else {
+      dStore.textContent = isEn() ? 'BLOCKED ✕ (Memory-Only)' : '차단됨 ✕ (임시메모리)';
+      dStore.style.color = '#f87171';
+    }
+
+    // 2. Native camera capture support (attribute only; actual OS permission/capture requires live test)
+    const inp = document.createElement('input');
+    const dCam = document.getElementById('dCam');
+    dCam.textContent = ('capture' in inp)
+      ? (isEn() ? 'Attr OK · Camera Unverified' : '속성 지원 · 촬영 미실측')
+      : (isEn() ? 'File Picker · Camera Unverified' : '파일선택 지원 · 촬영 미실측');
+    dCam.style.color = '#fbbf24';
+
+    // 3. Offline independence (verified only when browser reports offline)
+    const dNet = document.getElementById('dNet');
+    if (navigator.onLine === false) {
+      dNet.textContent = isEn() ? 'VERIFIED ✓ (Offline)' : '실측 통과 ✓ (오프라인)';
+      dNet.style.color = '#4ade80';
+    } else {
+      dNet.textContent = isEn() ? 'UNVERIFIED (Test Airplane Mode)' : '미실측 (비행기 모드 확인 필요)';
+      dNet.style.color = '#fbbf24';
+    }
+
+    // 4. Reload persistence (VERIFIED ONLY if prior saved data was loaded across an actual reload)
+    const dPersist = document.getElementById('dPersist');
+    if (storageMode === 'memory') {
+      dPersist.textContent = isEn() ? 'BLOCKED ✕ (No Persistent Storage)' : '차단됨 ✕ (영구저장 불가)';
+      dPersist.style.color = '#f87171';
+    } else if (persistedBeforeBootAt !== null) {
+      dPersist.textContent = (isEn() ? 'VERIFIED ✓ (Reloaded ' : '실측 통과 ✓ (재실행 복구 ') + formatDateParts(persistedBeforeBootAt).timeStr + ')';
+      dPersist.style.color = '#4ade80';
+    } else {
+      dPersist.textContent = isEn() ? 'UNVERIFIED (Save & Reload)' : '미실측 (저장 후 재실행 필요)';
+      dPersist.style.color = '#fbbf24';
+    }
+
+    // 5. Data integrity check (missing photos, orphan photos, unsafe photo URLs, duplicate IDs)
+    const logIds = new Set();
+    let dupLogCount = 0;
+    let brokenPhotoLinks = 0;
+    const refPhotoIds = new Set();
+    state.logs.forEach(l => {
+      if (logIds.has(l.id)) dupLogCount++;
+      logIds.add(l.id);
+      if (l.hasPhoto) {
+        const p = l.photoId ? state.photos[l.photoId] : null;
+        if (!p || p.logId !== l.id || !isSafeImageDataUrl(p.dataUrl)) {
+          brokenPhotoLinks++;
+        } else {
+          refPhotoIds.add(l.photoId);
+        }
+      }
+    });
+    const orphanPhotos = Object.keys(state.photos).filter(pid => !refPhotoIds.has(pid)).length;
+    const truckNums = new Set();
+    let dupTrucks = 0;
+    state.trucks.forEach(tr => {
+      const k = (tr.number || '').toLowerCase();
+      if (truckNums.has(k)) dupTrucks++;
+      truckNums.add(k);
+    });
+    const unsavedLogs = state.logs.filter(l => l.savedOk === false).length;
+    const totalIssues = dupLogCount + brokenPhotoLinks + orphanPhotos + dupTrucks + unsavedLogs;
+    const dInt = document.getElementById('dIntegrity');
+    if (totalIssues === 0) {
+      dInt.textContent = (isEn() ? 'PASS ✓ (0 issues · ' : '정상 ✓ (오류 0건 · ') + state.logs.length + '/' + Object.keys(state.photos).length + ')';
+      dInt.style.color = '#4ade80';
+    } else {
+      dInt.textContent = (isEn() ? 'Issues Found: ' : '불일치 발견: ') + totalIssues;
+      dInt.style.color = '#f87171';
+    }
+  }
+
+  function applyI18n() {
+    document.documentElement.lang = state.settings.lang || 'ko';
+    document.title = t('docTitle');
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      if (I18N[state.settings.lang] && I18N[state.settings.lang][k]) {
+        el.textContent = I18N[state.settings.lang][k];
+      }
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const k = el.getAttribute('data-i18n-placeholder');
+      if (I18N[state.settings.lang] && I18N[state.settings.lang][k]) {
+        el.placeholder = I18N[state.settings.lang][k];
+      }
+    });
+    document.getElementById('btnLang').textContent = isEn() ? '한국어' : 'EN';
+    updateStatusChips();
+  }
+
+  function renderRetryBar() {
+    const bar = document.getElementById('retryBar');
+    const txt = document.getElementById('retryBarText');
+    const unsavedCnt = state.logs.filter(l => l.savedOk === false).length;
+    if (unsavedCnt > 0 || hasUnsavedChanges) {
+      txt.textContent = isEn()
+        ? ('⚠️ ' + (unsavedCnt > 0 ? (unsavedCnt + ' unsaved record(s)') : 'Unsaved changes') + ' not written to device storage.')
+        : ('⚠️ ' + (unsavedCnt > 0 ? ('미저장 기록 ' + unsavedCnt + '건') : '미저장 변경사항') + ' — 아직 스마트폰에 저장되지 않았습니다.');
+      bar.className = 'retry-bar show';
+    } else {
+      bar.className = 'retry-bar';
+    }
+  }
+
+  function isTabActive(id) {
+    const el = document.getElementById(id);
+    return Boolean(el && el.classList.contains('active'));
+  }
+
+  // 사진이 수백 장 쌓여도 +1 누를 때마다 사진첩·기록 목록 전체를 다시 그리지 않도록
+  // 지금 보고 있는 탭만 그림 (다른 탭은 열 때 그림)
+  function renderAll(highlightTruckId) {
+    renderRetryBar();
+    renderSummary();
+    renderTrucks(highlightTruckId);
+    if (isTabActive('viewLogs')) renderLogs();
+    if (isTabActive('viewPhotos')) renderGallery();
+    if (isTabActive('viewManage')) renderStorageStats();
+  }
+
+  /* ================= EVENT BINDINGS ================= */
+  function bindEvents() {
+    document.getElementById('btnLang').addEventListener('click', async () => {
+      state.settings.lang = isEn() ? 'ko' : 'en';
+      applyI18n();
+      renderAll();
+      await persistRecord({});
+      runDiagnostics();
+    });
+
+    document.getElementById('btnUndo').addEventListener('click', undoLast);
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'viewLedger') renderTrucks();
+        if (btn.dataset.tab === 'viewLogs') renderLogs();
+        if (btn.dataset.tab === 'viewPhotos') renderGallery();
+        if (btn.dataset.tab === 'viewManage') {
+          renderStorageStats();
+          runDiagnostics();
+        }
+      });
+    });
+
+    document.getElementById('btnToggleAdd').addEventListener('click', () => {
+      const p = document.getElementById('addTruckPanel');
+      p.style.display = p.style.display === 'none' ? 'block' : 'none';
+      if (p.style.display === 'block') document.getElementById('inTruckNum').focus();
+    });
+    document.getElementById('btnCloseAdd').addEventListener('click', () => {
+      document.getElementById('addTruckPanel').style.display = 'none';
+    });
+    document.getElementById('btnSaveTruck').addEventListener('click', async () => {
+      const num = document.getElementById('inTruckNum').value;
+      const carry = document.getElementById('inTruckCarry').value;
+      const note = document.getElementById('inTruckNote').value;
+      const added = await addTruck(num, carry, note);
+      if (added) {
+        document.getElementById('inTruckNum').value = '';
+        document.getElementById('inTruckCarry').value = '0';
+        document.getElementById('inTruckNote').value = '';
+        document.getElementById('addTruckPanel').style.display = 'none';
+      }
+    });
+
+    document.getElementById('btnQuickCam').addEventListener('click', () => openCameraModal(''));
+
+    document.getElementById('truckList').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const act = btn.dataset.act;
+      const tid = btn.dataset.tid;
+      if (act === 'trip') recordTrip(tid, { increment: true, category: 'trip' });
+      if (act === 'cam') openCameraModal(tid);
+      if (act === 'edit') openEditTruckModal(tid);
+    });
+
+    document.getElementById('inSearchTruck').addEventListener('input', () => renderTrucks());
+    document.getElementById('inLogSearch').addEventListener('input', renderLogs);
+    document.getElementById('selLogFilter').addEventListener('change', renderLogs);
+    document.getElementById('inPhotoSearch').addEventListener('input', renderGallery);
+    document.getElementById('selPhotoCat').addEventListener('change', renderGallery);
+
+    document.getElementById('btnRetryAll').addEventListener('click', retrySaveUnsaved);
+
+    document.getElementById('logList').addEventListener('click', e => {
+      const retry = e.target.closest('[data-retry-save]');
+      if (retry) { retrySaveUnsaved(); return; }
+      const del = e.target.closest('[data-del-log]');
+      if (del) { deleteLogEntry(del.dataset.delLog); return; }
+      const thumb = e.target.closest('[data-view-photo]');
+      if (thumb) openPhotoViewer(thumb.dataset.viewPhoto);
+    });
+
+    document.getElementById('photoGrid').addEventListener('click', e => {
+      const tile = e.target.closest('[data-view-photo]');
+      if (tile) openPhotoViewer(tile.dataset.viewPhoto);
+    });
+
+    document.getElementById('camTruckCustom').addEventListener('input', e => {
+      if (e.target.value.trim()) document.getElementById('camTruckSelect').value = '';
+    });
+    document.getElementById('camTruckSelect').addEventListener('change', e => {
+      if (e.target.value) document.getElementById('camTruckCustom').value = '';
+    });
+
+    document.querySelectorAll('#modalCam .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#modalCam .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('chkCamTrip').checked = (btn.dataset.cat === 'vehicle');
+      });
+    });
+
+    document.getElementById('btnTriggerCamera').addEventListener('click', () => {
+      if (!preparePendingCamera()) return;
+      const inp = document.getElementById('inputCamera');
+      inp.value = '';
+      inp.click();
+    });
+    document.getElementById('btnTriggerGallery').addEventListener('click', () => {
+      if (!preparePendingCamera()) return;
+      const inp = document.getElementById('inputGallery');
+      inp.value = '';
+      inp.click();
+    });
+    document.getElementById('inputCamera').addEventListener('change', e => {
+      if (e.target.files && e.target.files[0]) handleCapturedFile(e.target.files[0]);
+    });
+    document.getElementById('inputGallery').addEventListener('change', e => {
+      if (e.target.files && e.target.files[0]) handleCapturedFile(e.target.files[0]);
+    });
+
+    document.getElementById('btnUpdateTruck').addEventListener('click', async () => {
+      const id = document.getElementById('editTruckId').value;
+      const tr = state.trucks.find(x => x.id === id);
+      if (!tr) return;
+      const newNum = document.getElementById('editTruckNum').value.trim();
+      if (!newNum) {
+        showToast(isEn() ? 'Enter a truck number.' : '차량번호를 입력하세요.', true);
+        return;
+      }
+      const dup = state.trucks.find(x => x.id !== id && x.number.toLowerCase() === newNum.toLowerCase());
+      if (dup) {
+        showToast(isEn() ? 'That truck number already exists.' : '이미 등록된 차량번호입니다.', true);
+        return;
+      }
+
+      const prev = { number: tr.number, today: tr.today, carryover: tr.carryover, note: tr.note };
+      // 번호를 고치면(오타 수정 등) 이 차량의 기록·사진 번호도 같이 바꿔 CSV에 옛 번호가 섞이지 않게
+      const numChanged = prev.number !== newNum;
+      const relLogs = numChanged ? state.logs.filter(l => l.truckId === id) : [];
+      const relPhotos = relLogs
+        .filter(l => l.photoId && state.photos[l.photoId])
+        .map(l => state.photos[l.photoId]);
+      const prevLogNums = relLogs.map(l => l.truckNumber);
+      const prevPhotoNums = relPhotos.map(p => p.truckNumber);
+
+      tr.number = newNum;
+      tr.today = Math.max(0, parseInt(document.getElementById('editTruckToday').value, 10) || 0);
+      tr.carryover = Math.max(0, parseInt(document.getElementById('editTruckCarry').value, 10) || 0);
+      tr.note = document.getElementById('editTruckNote').value.trim();
+      relLogs.forEach(l => { l.truckNumber = newNum; });
+      relPhotos.forEach(p => { p.truckNumber = newNum; });
+
+      const ok = await persistRecord({ truck: tr, logs: relLogs, photos: relPhotos });
+      if (!ok && (storageMode === 'idb' || storageMode === 'ls')) {
+        tr.number = prev.number; tr.today = prev.today; tr.carryover = prev.carryover; tr.note = prev.note;
+        relLogs.forEach((l, i) => { l.truckNumber = prevLogNums[i]; });
+        relPhotos.forEach((p, i) => { p.truckNumber = prevPhotoNums[i]; });
+      }
+      if (ok) closeModal('modalEditTruck');
+      renderAll();
+      if (ok) showToast(isEn() ? 'Updated!' : '차량 정보 수정 완료');
+    });
+
+    document.getElementById('btnDeleteTruck').addEventListener('click', async () => {
+      const id = document.getElementById('editTruckId').value;
+      const trIdx = state.trucks.findIndex(x => x.id === id);
+      if (trIdx === -1) return;
+      const tr = state.trucks[trIdx];
+      const msg = isEn()
+        ? ('Delete truck ' + tr.number + '? Past logs stay in the Logs tab.')
+        : (tr.number + ' 차량을 목록에서 삭제할까요? (기존 운행 기록은 기록 탭에 보존됩니다)');
+      if (!confirm(msg)) return;
+
+      const affectedLogs = state.logs.filter(l => l.truckId === id);
+      const prevFlags = affectedLogs.map(l => ({ l, truckDeleted: l.truckDeleted }));
+      state.trucks.splice(trIdx, 1);
+      affectedLogs.forEach(l => { l.truckDeleted = true; });
+
+      const ok = await persistRecord({ deleteTruckId: id, logs: affectedLogs });
+      if (!ok && (storageMode === 'idb' || storageMode === 'ls')) {
+        state.trucks.splice(trIdx, 0, tr);
+        prevFlags.forEach(item => { item.l.truckDeleted = item.truckDeleted; });
+      }
+      if (ok) closeModal('modalEditTruck');
+      renderAll();
+      if (ok) showToast(isEn() ? 'Truck removed.' : '차량 삭제 완료');
+    });
+
+    document.getElementById('btnDownloadPhoto').addEventListener('click', () => {
+      const p = state.photos[currentViewerPhotoId];
+      if (!p || !isSafeImageDataUrl(p.dataUrl)) {
+        showToast(isEn() ? 'Invalid photo data.' : '유효하지 않은 사진 데이터입니다.', true);
+        return;
+      }
+      const fp = formatDateParts(p.timestamp);
+      const a = document.createElement('a');
+      a.href = p.dataUrl;
+      a.download = 'manbo_' + safeFileToken(p.truckNumber) + '_' + fp.dateStr + '_' + fp.timeStr.replace(/:/g, '') + '.jpg';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(isEn() ? 'Photo saved!' : '사진 다운로드 완료');
+    });
+    document.getElementById('btnDeletePhotoOnly').addEventListener('click', () => {
+      if (currentViewerPhotoId) deletePhotoKeepLog(currentViewerPhotoId);
+    });
+
+    document.querySelectorAll('[data-close]').forEach(b => {
+      b.addEventListener('click', () => closeModal(b.dataset.close));
+    });
+    document.querySelectorAll('.modal-backdrop').forEach(bg => {
+      bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); });
+    });
+
+    document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+    document.getElementById('btnCloseDay').addEventListener('click', closeDayRollover);
+    document.getElementById('btnBackupJson').addEventListener('click', backupJson);
+    document.getElementById('btnRestoreJson').addEventListener('click', () => {
+      const inp = document.getElementById('fileRestoreJson');
+      inp.value = '';
+      inp.click();
+    });
+    document.getElementById('fileRestoreJson').addEventListener('change', e => {
+      if (e.target.files && e.target.files[0]) restoreJsonFile(e.target.files[0]);
+    });
+
+    document.getElementById('selQuality').addEventListener('change', async e => {
+      const prevQ = state.settings.quality;
+      state.settings.quality = e.target.value;
+      const ok = await persistRecord({});
+      if (!ok && (storageMode === 'idb' || storageMode === 'ls')) {
+        state.settings.quality = prevQ;
+        document.getElementById('selQuality').value = prevQ;
+      }
+      if (ok) showToast(isEn() ? 'Compression preset saved.' : '압축 설정 저장 완료');
+    });
+    document.getElementById('chkStamp').addEventListener('change', async e => {
+      const prevS = state.settings.stamp;
+      state.settings.stamp = e.target.checked;
+      const ok = await persistRecord({});
+      if (!ok && (storageMode === 'idb' || storageMode === 'ls')) {
+        state.settings.stamp = prevS;
+        document.getElementById('chkStamp').checked = prevS;
+      }
+    });
+
+    document.getElementById('btnClean7').addEventListener('click', () => cleanPhotosOlderThanDays(7));
+    document.getElementById('btnClean30').addEventListener('click', () => cleanPhotosOlderThanDays(30));
+    document.getElementById('btnCleanAllPhotos').addEventListener('click', () => cleanPhotosOlderThanDays(0));
+    document.getElementById('btnRunDiag').addEventListener('click', runDiagnostics);
+
+    window.addEventListener('online', updateStatusChips);
+    window.addEventListener('offline', updateStatusChips);
+
+    // 밤새 켜 둔 화면을 아침에 다시 열면 바로 날짜 넘김을 반영 (어제 탕수가 화면에 남아 있지 않게)
+    document.addEventListener('visibilitychange', async () => {
+      if (document.visibilityState !== 'visible' || tripActionBusy) return;
+      tripActionBusy = true;
+      try {
+        const st = await ensureCurrentDateRollover(true);
+        if (st !== 'none') renderAll();
+        updateStatusChips();
+      } finally {
+        tripActionBusy = false;
+      }
+    });
+  }
+
+  /* ================= BOOT ================= */
+  async function boot() {
+    bindEvents();
+    await initStorage();
+    await mergeLeftoverFallbackAtBoot();
+    await ensureCurrentDateRollover(true);
+    applyI18n();
+    renderAll();
+    runDiagnostics();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>
