@@ -1,0 +1,16 @@
+{
+  "name": "만보장부 무료판",
+  "short_name": "만보장부",
+  "description": "덤프 운반 횟수 기록 장부 (인터넷 없이 작동)",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#E9E7E1",
+  "theme_color": "#1D1C19",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
