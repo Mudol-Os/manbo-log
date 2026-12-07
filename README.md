@@ -1,4 +1,62 @@
-# 만보장부 무료판 (Manbo Log Free) v8.0.5
+# Manbo Log Free v8.0.5
+**No Internet Required After Setup. No Server. No Subscription. No AI Fees.**
+
+A free, offline-first truck trip and field record management app designed by a Korean construction worker in collaboration with ChatGPT, Gemini, and Claude.
+
+## Launch the App
+
+https://mudol-os.github.io/manbo-log/
+
+## Key Features
+
+- One-tap truck trip recording
+- Vehicle identification and photo records
+- Automatic timestamps and daily totals
+- Offline operation after initial setup
+- Local data storage
+- CSV export and backup
+- Korean and English interface
+- No account or paid API required
+
+## How to Use
+
+1. Open the app in Chrome on your Android phone.
+2. Select Install from the browser menu.
+3. Enter a vehicle number and record its trip.
+4. Attach a photo for easier vehicle identification.
+5. Tap the registered vehicle button to record subsequent trips.
+
+## Potential Applications
+
+- Construction and dump truck operations
+- Material inventory management
+- Logistics and transportation
+- Construction quantity tracking
+- Warehouse and industrial field operations
+
+These are potential extensions of the current recording system.
+
+## Real-Device Testing
+
+On December 7, 2026, offline trip recording, photo storage, and record retention were successfully demonstrated on a Samsung Galaxy smartphone in airplane mode.
+
+## About Mudol OS
+
+Manbo Log is the first publicly released practical application of the Mudol OS project, built around human-led collaboration with multiple AI systems.
+
+## Copyright and License
+
+Copyright © 2026 Mudol. Published by Mudol OS.
+
+Free for personal and permitted field use. Unauthorized redistribution, resale, and commercial use are prohibited under the accompanying LICENSE.md.
+
+All rights reserved.
+
+---
+
+## Korean Documentation (한국어 사용설명서)
+
+료판 (Manbo Log Free) v8.0.5
 
 덤프트럭 운반 횟수를 폰 하나로 적는 장부예요. 인터넷·서버·AI·유료 API 없이 작동하고, 기록과 사진은 쓰는 사람의 폰 안에만 저장돼요.
 
